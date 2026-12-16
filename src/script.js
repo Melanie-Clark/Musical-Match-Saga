@@ -4,7 +4,7 @@
 import { setBoardControllerDeps } from './boardController.js';
 import { showElement, hideElement, announce } from './utils.js';
 import { updateMovesDisplay } from './ui.js';
-import { gameState } from './gameState.js';
+import { gameState, isZenMode } from './gameState.js';
 import { pauseTimerForModal, resumeTimerAfterModal, pauseTimer, resumeTimer } from './timer.js';
 import * as dom from './domElements.js';
 import {
@@ -28,7 +28,8 @@ import {
   restartTimerForLevel,
   autoSaveProgress
 } from './gameController.js';
-import { STORAGE_KEY, getTimerMode, canSave, saveGameProgress } from './storage.js';
+import { STORAGE_KEY, getTimerMode, canSave, saveGameProgress, loadGameProgress } from './storage.js';
+import { reportSaveFailureOnce } from './saveFailureNotice.js';
 import { recordKeepGoing, evaluateAchievements, renderAchievementsScreen } from './achievements.js';
 import { KEEP_GOING_MOVES } from './constants.js';
 
@@ -339,21 +340,46 @@ function init() {
     }
   });
 
-  // Pause the countdown while the tab is hidden
+  // Pause the countdown while the tab is hidden, and save the current timer
+  // when the page is hidden or closed during a level.
   let pausedByVisibility = false;
   const levelInProgress = () =>
     Boolean(dom.gameBoardContainer) &&
     !dom.gameBoardContainer.classList.contains('hidden') &&
     !gameState.levelComplete;
+  const saveActiveLevel = () => {
+    if (
+      levelInProgress() &&
+      !isZenMode() &&
+      !document.querySelector('.tutorial-overlay') &&
+      (!dom.otherTabModal || dom.otherTabModal.classList.contains('hidden'))
+    ) {
+      if (gameState.isResolving) {
+        const savedProgress = loadGameProgress();
+        if (savedProgress) {
+          const saved = saveGameProgress(
+            { ...savedProgress, timer: gameState.timer },
+            savedProgress.boardState || []
+          );
+          if (!saved) {reportSaveFailureOnce();}
+        }
+        return;
+      }
+      autoSaveProgress();
+    }
+  };
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (levelInProgress() && pauseTimer(gameState)) {pausedByVisibility = true;}
+      saveActiveLevel();
     } else {
       if (pausedByVisibility && levelInProgress()) {resumeTimer(gameState);}
       pausedByVisibility = false;
     }
   });
+
+  window.addEventListener('pagehide', saveActiveLevel);
 }
 
 document.addEventListener('DOMContentLoaded', init);

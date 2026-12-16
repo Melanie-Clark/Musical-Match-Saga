@@ -127,6 +127,40 @@ describe('saving timer on page hide or close', () => {
     expect(document.getElementById('timerDisplay').textContent).toBe(`Time: ${expectedTimer}s`);
   });
 
+  test('hiding or closing during a resolving move saves the timer without replacing the last completed board', () => {
+    const app = bootApp();
+    app.storage.markTutorialCompleted();
+
+    document.getElementById('playBtn').click();
+    require('../src/gameController.js').autoSaveProgress();
+    const savedBeforeResolve = app.storage.loadGameProgress();
+    expect(savedBeforeResolve).not.toBeNull();
+    expect(savedBeforeResolve.boardState.length).toBeGreaterThan(0);
+
+    const startingTimer = app.gameState.timer;
+    jest.advanceTimersByTime(5000);
+    const expectedTimer = startingTimer - 5;
+    expect(app.gameState.timer).toBe(expectedTimer);
+
+    app.gameState.isResolving = true;
+    setDocumentHidden(true);
+
+    const savedOnVisibilityChange = app.storage.loadGameProgress();
+    expect(savedOnVisibilityChange.timer).toBe(expectedTimer);
+    expect(savedOnVisibilityChange.boardState).toEqual(savedBeforeResolve.boardState);
+    expect(savedOnVisibilityChange.movesLeft).toBe(savedBeforeResolve.movesLeft);
+    expect(savedOnVisibilityChange.score).toBe(savedBeforeResolve.score);
+
+    setDocumentHidden(false);
+    window.dispatchEvent(new Event('pagehide'));
+
+    const savedOnPageHide = app.storage.loadGameProgress();
+    expect(savedOnPageHide.timer).toBe(expectedTimer);
+    expect(savedOnPageHide.boardState).toEqual(savedBeforeResolve.boardState);
+    expect(savedOnPageHide.movesLeft).toBe(savedBeforeResolve.movesLeft);
+    expect(savedOnPageHide.score).toBe(savedBeforeResolve.score);
+  });
+
   test('hiding or closing during the tutorial or on the home screen does not overwrite an existing save', () => {
     const app = bootApp();
     app.storage.markTutorialCompleted();

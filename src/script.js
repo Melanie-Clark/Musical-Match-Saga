@@ -347,11 +347,13 @@ function init() {
     !dom.gameBoardContainer.classList.contains('hidden') &&
     !gameState.levelComplete;
   const saveActiveLevel = () => {
+    if (
       levelInProgress() &&
       !gameState.isResolving &&
       !isZenMode() &&
       !document.querySelector('.tutorial-overlay') &&
       (!dom.otherTabModal || dom.otherTabModal.classList.contains('hidden'))
+    ) {
       autoSaveProgress();
     }
   };

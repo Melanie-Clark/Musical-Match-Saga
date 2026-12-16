@@ -313,8 +313,15 @@ export function hasPossibleMoves(gameBoard, BOARD_SIZE) {
     const tileB = tileGrid[r2]?.[c2];
     if (!tileA || !tileB) {return false;}
     if (canActivatePair(tileA, tileB)) {return true;}
+    // Swapping two identical symbols changes nothing, so it is not a move,
+    // even when the tiles already sit in a ready-made line.
+    if (tileA.symbol === tileB.symbol) {return false;}
     [tileGrid[r1][c1], tileGrid[r2][c2]] = [tileB, tileA];
-    const hasMatch = findMatchesInGrid(tileGrid).length > 0;
+    // Only a match that includes one of the swapped tiles counts: a line
+    // that was already on the board must not make every swap look valid.
+    const hasMatch = findMatchesInGrid(tileGrid).some(match =>
+      match.positions.some(({ row, col }) =>
+        (row === r1 && col === c1) || (row === r2 && col === c2)));
     [tileGrid[r1][c1], tileGrid[r2][c2]] = [tileA, tileB];
     return hasMatch;
   }
@@ -342,6 +349,8 @@ export function reshuffleBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbolFn, 
   const allCells = getBoardCells(gameBoard);
   const tiles = allCells.map(getTileData).filter(tile => tile.symbol !== '');
   let attempts = 0;
+  let hasMove;
+  let hasReadyMatch;
   do {
     for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -356,7 +365,11 @@ export function reshuffleBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbolFn, 
       generateGameBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbolFn, hasPossibleMovesFn, wireUpCellEvents, specialTiles);
       break;
     }
-  } while (!hasPossibleMovesFn(gameBoard, BOARD_SIZE));
+    // Keep shuffling while the shuffle itself made a line of 3 or left the
+    // board with no real move, so a reshuffled board starts clean.
+    hasMove = hasPossibleMovesFn(gameBoard, BOARD_SIZE);
+    hasReadyMatch = findMatchesInGrid(getTileGrid(gameBoard, BOARD_SIZE)).length > 0;
+  } while (hasReadyMatch || !hasMove);
   if (typeof wireUpCellEvents === 'function') {
     wireUpCellEvents();
   }

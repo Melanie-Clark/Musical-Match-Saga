@@ -50,11 +50,18 @@ describe('board', () => {
 
   test('hasPossibleMoves returns true when moves are available', () => {
     const gameBoard = document.createElement('div');
-    for (let i = 0; i < BOARD_SIZE * BOARD_SIZE; i++) {
-      const cell = document.createElement('div');
-      cell.textContent = 'A';
-      gameBoard.appendChild(cell);
+    for (let row = 0; row < BOARD_SIZE; row++) {
+      for (let col = 0; col < BOARD_SIZE; col++) {
+        const cell = document.createElement('div');
+        cell.textContent = SYMBOLS[(row + col) % SYMBOLS.length];
+        gameBoard.appendChild(cell);
+      }
     }
+    // Swapping the 'B' at (0, 2) with the 'A' below it completes A A A.
+    gameBoard.children[0].textContent = 'A';
+    gameBoard.children[1].textContent = 'A';
+    gameBoard.children[2].textContent = 'B';
+    gameBoard.children[BOARD_SIZE + 2].textContent = 'A';
     expect(hasPossibleMoves(gameBoard, BOARD_SIZE)).toBe(true);
   });
 
@@ -232,6 +239,29 @@ describe('reshuffleBoard', () => {
     expect(after.filter(t => t.special === SPECIAL_TYPES.ROW_CLEAR)).toHaveLength(1);
     expect(findMatches(gameBoard, 3)).toHaveLength(0);
     expect(hasPossibleMoves(gameBoard, 3)).toBe(true);
+  });
+
+  test('hasPossibleMoves is false for a ready-made line with no real move', () => {
+    // The A A A line is already made; swapping two of its identical tiles
+    // changes nothing, and no other swap creates a match.
+    const gameBoard = buildBoard([
+      'A', 'A', 'A', 'B',
+      'C', 'D', 'E', 'C',
+      'D', 'E', 'C', 'D',
+      'E', 'C', 'D', 'E'
+    ]);
+    expect(findMatches(gameBoard, 4)).toHaveLength(1);
+    expect(hasPossibleMoves(gameBoard, 4)).toBe(false);
+  });
+
+  test('reshuffled board has no ready-made match and has a possible move', () => {
+    const gameBoard = document.createElement('div');
+    generateGameBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbol, hasPossibleMoves, () => {});
+    for (let i = 0; i < 5; i++) {
+      reshuffleBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbol, hasPossibleMoves, () => {});
+      expect(findMatches(gameBoard, BOARD_SIZE)).toHaveLength(0);
+      expect(hasPossibleMoves(gameBoard, BOARD_SIZE)).toBe(true);
+    }
   });
 
   test('does not throw when no wireUpCellEvents callback is provided', () => {

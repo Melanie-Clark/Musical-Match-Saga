@@ -28,7 +28,8 @@ import {
   restartTimerForLevel,
   autoSaveProgress
 } from './gameController.js';
-import { STORAGE_KEY, getTimerMode, canSave, saveGameProgress } from './storage.js';
+import { STORAGE_KEY, getTimerMode, canSave, saveGameProgress, loadGameProgress } from './storage.js';
+import { reportSaveFailureOnce } from './saveFailureNotice.js';
 import { recordKeepGoing, evaluateAchievements, renderAchievementsScreen } from './achievements.js';
 import { KEEP_GOING_MOVES } from './constants.js';
 
@@ -349,11 +350,21 @@ function init() {
   const saveActiveLevel = () => {
     if (
       levelInProgress() &&
-      !gameState.isResolving &&
       !isZenMode() &&
       !document.querySelector('.tutorial-overlay') &&
       (!dom.otherTabModal || dom.otherTabModal.classList.contains('hidden'))
     ) {
+      if (gameState.isResolving) {
+        const savedProgress = loadGameProgress();
+        if (savedProgress) {
+          const saved = saveGameProgress(
+            { ...savedProgress, timer: gameState.timer },
+            savedProgress.boardState || []
+          );
+          if (!saved) {reportSaveFailureOnce();}
+        }
+        return;
+      }
       autoSaveProgress();
     }
   };

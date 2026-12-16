@@ -433,12 +433,15 @@ describe('script.js entry point', () => {
       delete document.hidden;
       jest.useRealTimers();
       timer.stopTimer(gameState);
+      gameState.mode = 'levels';
       gameState.timer = 0;
       gameState.timerActive = false;
       gameState.timerPaused = false;
       gameState.levelComplete = false;
       byId('game-board-container').classList.add('hidden');
       byId('confirmHomeModal').classList.add('hidden');
+      byId('otherTabModal').classList.add('hidden');
+      document.querySelectorAll('.tutorial-overlay').forEach((el) => el.remove());
     });
 
     test('during a level, hiding the tab stops the countdown, and showing it again resumes from the same number of seconds', () => {
@@ -581,6 +584,87 @@ describe('script.js entry point', () => {
         jest.useRealTimers();
         timer.stopTimer(gameState);
       }
+    });
+
+    test('firing visibilitychange with document.hidden true during a level pauses first and saves progress', () => {
+      let pausedWhenSaved = null;
+      let timerWhenSaved = null;
+      gc.autoSaveProgress.mockImplementationOnce(() => {
+        pausedWhenSaved = gameState.timerPaused;
+        timerWhenSaved = gameState.timer;
+      });
+
+      byId('game-board-container').classList.remove('hidden');
+      gameState.mode = 'levels';
+      gameState.levelComplete = false;
+      gameState.timerActive = true;
+      gameState.timer = 30;
+
+      timer.startTimer(gameState, byId('timerDisplay'), jest.fn());
+      jest.advanceTimersByTime(5000);
+      expect(gameState.timer).toBe(25);
+
+      setDocumentHidden(true);
+
+      expect(gc.autoSaveProgress).toHaveBeenCalledTimes(1);
+      expect(pausedWhenSaved).toBe(true);
+      expect(timerWhenSaved).toBe(25);
+
+      setDocumentHidden(false);
+      expect(gc.autoSaveProgress).toHaveBeenCalledTimes(1);
+    });
+
+    test('firing pagehide during a level saves progress', () => {
+      byId('game-board-container').classList.remove('hidden');
+      gameState.mode = 'levels';
+      gameState.levelComplete = false;
+      gameState.timer = 19;
+
+      window.dispatchEvent(new Event('pagehide'));
+
+      expect(gc.autoSaveProgress).toHaveBeenCalledTimes(1);
+    });
+
+    test('hiding or closing the page does not save outside an active level', () => {
+      // Home screen
+      byId('game-board-container').classList.add('hidden');
+      setDocumentHidden(true);
+      window.dispatchEvent(new Event('pagehide'));
+      expect(gc.autoSaveProgress).not.toHaveBeenCalled();
+
+      // Completed level
+      setDocumentHidden(false);
+      byId('game-board-container').classList.remove('hidden');
+      gameState.levelComplete = true;
+      setDocumentHidden(true);
+      window.dispatchEvent(new Event('pagehide'));
+      expect(gc.autoSaveProgress).not.toHaveBeenCalled();
+
+      // Zen mode
+      setDocumentHidden(false);
+      gameState.levelComplete = false;
+      gameState.mode = 'zen';
+      setDocumentHidden(true);
+      window.dispatchEvent(new Event('pagehide'));
+      expect(gc.autoSaveProgress).not.toHaveBeenCalled();
+
+      // Tutorial open
+      setDocumentHidden(false);
+      gameState.mode = 'levels';
+      const tutorialOverlay = document.createElement('div');
+      tutorialOverlay.className = 'tutorial-overlay';
+      document.body.appendChild(tutorialOverlay);
+      setDocumentHidden(true);
+      window.dispatchEvent(new Event('pagehide'));
+      expect(gc.autoSaveProgress).not.toHaveBeenCalled();
+      tutorialOverlay.remove();
+
+      // Changed-in-another-tab prompt open
+      setDocumentHidden(false);
+      byId('otherTabModal').classList.remove('hidden');
+      setDocumentHidden(true);
+      window.dispatchEvent(new Event('pagehide'));
+      expect(gc.autoSaveProgress).not.toHaveBeenCalled();
     });
   });
 });

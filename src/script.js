@@ -4,7 +4,7 @@
 import { setBoardControllerDeps } from './boardController.js';
 import { showElement, hideElement, announce } from './utils.js';
 import { updateMovesDisplay } from './ui.js';
-import { gameState } from './gameState.js';
+import { gameState, isZenMode } from './gameState.js';
 import { pauseTimerForModal, resumeTimerAfterModal, pauseTimer, resumeTimer } from './timer.js';
 import * as dom from './domElements.js';
 import {
@@ -339,21 +339,35 @@ function init() {
     }
   });
 
-  // Pause the countdown while the tab is hidden
+  // Pause the countdown while the tab is hidden, and save the current timer
+  // when the page is hidden or closed during a level.
   let pausedByVisibility = false;
   const levelInProgress = () =>
     Boolean(dom.gameBoardContainer) &&
     !dom.gameBoardContainer.classList.contains('hidden') &&
     !gameState.levelComplete;
+  const saveActiveLevel = () => {
+    if (
+      levelInProgress() &&
+      !isZenMode() &&
+      !document.querySelector('.tutorial-overlay') &&
+      (!dom.otherTabModal || dom.otherTabModal.classList.contains('hidden'))
+    ) {
+      autoSaveProgress();
+    }
+  };
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (levelInProgress() && pauseTimer(gameState)) {pausedByVisibility = true;}
+      saveActiveLevel();
     } else {
       if (pausedByVisibility && levelInProgress()) {resumeTimer(gameState);}
       pausedByVisibility = false;
     }
   });
+
+  window.addEventListener('pagehide', saveActiveLevel);
 }
 
 document.addEventListener('DOMContentLoaded', init);

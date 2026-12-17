@@ -36,6 +36,15 @@ import { autoSaveProgress } from './gameController.js';
 import { announce, prefersReducedMotion } from './utils.js';
 import { recordSwap, recordMatchInfo, recordMatchGroup, recordChain, recordClearAll, evaluateAchievements } from './achievements.js';
 import { pauseTimerForModal } from './timer.js';
+import {
+  confirmNextLevelBtn,
+  confirmRestartBtn,
+  keepGoingKeepBtn,
+  keepGoingDescription,
+  keepGoingModal,
+  restartLevelModal,
+  objectiveCounters
+} from './domElements.js';
 
 // These will be injected from script.js
 let gameBoard, movesDisplay, scoreDisplay, totalScoreDisplay, matchesDisplay;
@@ -81,7 +90,7 @@ function getGroupCells(group) {
 }
 
 function getAllBoardCells() {
-  if (!gameBoard) {return [];}
+  if (!gameBoard) { return []; }
   const cells = Array.from(gameBoard.querySelectorAll('.cell'));
   return cells.length > 0 ? cells : Array.from(gameBoard.children);
 }
@@ -90,7 +99,7 @@ function findCellPosition(cellGrid, target) {
   for (let row = 0; row < cellGrid.length; row++) {
     const rowCells = cellGrid[row] || [];
     for (let col = 0; col < rowCells.length; col++) {
-      if (rowCells[col] === target) {return { row, col };}
+      if (rowCells[col] === target) { return { row, col }; }
     }
   }
   return null;
@@ -109,11 +118,11 @@ function collectSpecialClears(initialCells, initialQueue, cellGrid, allCells, pr
   while (queue.length > 0) {
     const item = queue.shift();
     const cell = item.cell || item;
-    if (!cell || activatedSet.has(cell)) {continue;}
+    if (!cell || activatedSet.has(cell)) { continue; }
 
     const tile = getTileData(cell);
     const special = item.special || tile.special;
-    if (!special) {continue;}
+    if (!special) { continue; }
 
     activatedSet.add(cell);
     const pos = findCellPosition(cellGrid, cell);
@@ -128,33 +137,33 @@ function collectSpecialClears(initialCells, initialQueue, cellGrid, allCells, pr
     const affected = [];
     if (special === COMBO_CLEARS.BOARD) {
       allCells.forEach(c => {
-        if (getTileData(c).symbol) {affected.push(c);}
+        if (getTileData(c).symbol) { affected.push(c); }
       });
     } else if (special === COMBO_CLEARS.CROSS) {
       if (pos) {
-        (cellGrid[pos.row] || []).forEach(c => { if (c) {affected.push(c);} });
-        cellGrid.forEach(rowCells => { if (rowCells[pos.col]) {affected.push(rowCells[pos.col]);} });
+        (cellGrid[pos.row] || []).forEach(c => { if (c) { affected.push(c); } });
+        cellGrid.forEach(rowCells => { if (rowCells[pos.col]) { affected.push(rowCells[pos.col]); } });
       }
     } else if (special === SPECIAL_TYPES.ROW_CLEAR) {
       if (pos) {
-        (cellGrid[pos.row] || []).forEach(c => { if (c) {affected.push(c);} });
+        (cellGrid[pos.row] || []).forEach(c => { if (c) { affected.push(c); } });
       }
     } else if (special === SPECIAL_TYPES.COL_CLEAR) {
       if (pos) {
-        cellGrid.forEach(rowCells => { if (rowCells[pos.col]) {affected.push(rowCells[pos.col]);} });
+        cellGrid.forEach(rowCells => { if (rowCells[pos.col]) { affected.push(rowCells[pos.col]); } });
       }
     } else if (special === SPECIAL_TYPES.COLOR_BOMB) {
       const targetSymbol = item.targetSymbol ?? tile.symbol;
       affected.push(cell);
       if (targetSymbol) {
         allCells.forEach(c => {
-          if (getTileData(c).symbol === targetSymbol) {affected.push(c);}
+          if (getTileData(c).symbol === targetSymbol) { affected.push(c); }
         });
       }
     }
 
     for (const affCell of affected) {
-      if (!affCell) {continue;}
+      if (!affCell) { continue; }
       cellsToClear.add(affCell);
       if (!activatedSet.has(affCell) && getTileData(affCell).special) {
         queue.push({ cell: affCell });
@@ -173,7 +182,7 @@ function collectSpecialClears(initialCells, initialQueue, cellGrid, allCells, pr
  */
 export async function trySwap(sourceCell, targetCell) {
   // Zen has no move limit, so running out of moves can never block a swap.
-  if (gameState.isTransitioning || gameState.isResolving || gameState.levelComplete || !gameState.timerActive || (!isZen() && gameState.movesLeft <= 0)) {return;}
+  if (gameState.isTransitioning || gameState.isResolving || gameState.levelComplete || !gameState.timerActive || (!isZen() && gameState.movesLeft <= 0)) { return; }
   gameState.isResolving = true;
   const session = captureSwapSession();
   const wasZen = session.mode === 'zen';
@@ -187,12 +196,12 @@ export async function trySwap(sourceCell, targetCell) {
     setSelectedCell(null);
 
     const swapResult = await swapAndCheckMatch(sourceCell, targetCell, session);
-    if (gameState.levelComplete || isStaleSwap(session)) {return;}
+    if (gameState.levelComplete || isStaleSwap(session)) { return; }
 
     if (swapResult) {
       recordSwap();
       const result = await resolveAllMatchesAndDrop(swapResult, session);
-      if (gameState.levelComplete || isStaleSwap(session)) {return;}
+      if (gameState.levelComplete || isStaleSwap(session)) { return; }
       const { scoreGained, matchedCounts, config } = result;
       updateScoreAndObjectives(scoreGained, matchedCounts, config);
       recordMatchInfo(matchedCounts);
@@ -202,13 +211,13 @@ export async function trySwap(sourceCell, targetCell) {
       // whose progress must not touch the saved level game). Decide from
       // the mode captured at swap start, not the current mode: the player
       // may have gone Home (or ended the Zen session) during the awaits.
-      if (!wasZen) {autoSaveProgress();}
+      if (!wasZen) { autoSaveProgress(); }
 
       if (!wasZen && checkWinCondition(config)) {
         await wait(250); // Animation delay for match clear
-        if (gameState.levelComplete || isStaleSwap(session)) {return;}
+        if (gameState.levelComplete || isStaleSwap(session)) { return; }
         const { handleLevelWin } = await import('./levelOutcomes.js');
-        if (!gameState.levelComplete && !isStaleSwap(session)) {handleLevelWin();}
+        if (!gameState.levelComplete && !isStaleSwap(session)) { handleLevelWin(); }
         return;
       }
     }
@@ -224,10 +233,8 @@ export async function trySwap(sourceCell, targetCell) {
         return;
       }
       const { handleLevelLose } = await import('./levelOutcomes.js');
-      if (gameState.levelComplete || isStaleSwap(session)) {return;}
-      const restartLevelModal = document.getElementById('restartLevelModal');
-      const confirmRestartBtn = document.getElementById('confirmRestartBtn');
-      const confirmNextLevelBtn = document.getElementById('confirmNextLevelBtn');
+      if (gameState.levelComplete || isStaleSwap(session)) { return; }
+
       handleLevelLose(restartLevelModal, confirmRestartBtn, confirmNextLevelBtn);
     }
   } finally {
@@ -255,7 +262,7 @@ async function swapAndCheckMatch(sourceCell, targetCell, session = null) {
   updateCellClass(sourceCell);
   updateCellClass(targetCell);
   await wait(180);
-  if (gameState.levelComplete || isStaleSwap(session)) {return null;}
+  if (gameState.levelComplete || isStaleSwap(session)) { return null; }
 
   if (!specialSwap) {
     const matches = findMatches(gameBoard, BOARD_SIZE);
@@ -284,8 +291,8 @@ async function swapAndCheckMatch(sourceCell, targetCell, session = null) {
 
 function chooseSpawnCell(cells, swapContext) {
   if (swapContext) {
-    if (cells.includes(swapContext.targetCell)) {return swapContext.targetCell;}
-    if (cells.includes(swapContext.sourceCell)) {return swapContext.sourceCell;}
+    if (cells.includes(swapContext.targetCell)) { return swapContext.targetCell; }
+    if (cells.includes(swapContext.sourceCell)) { return swapContext.sourceCell; }
   }
   return cells[Math.floor(cells.length / 2)];
 }
@@ -350,7 +357,7 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
   let currentSwapContext = swapContext;
 
   while (pendingSpecialSwap || matches.length > 0) {
-    if (isStaleSwap(session)) {return { scoreGained, matchedCounts, config };}
+    if (isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
     chainCount++;
     recordChain(chainCount);
     const cellGrid = getCellGrid(gameBoard, BOARD_SIZE);
@@ -403,7 +410,7 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
     currentSwapContext = null;
 
     const { cellsToClear, activatedSpecials, bonusOverride } = specialResult;
-    if (activatedSpecials.some((act) => act.special === COMBO_CLEARS.BOARD || act.special === SPECIAL_TYPES.COLOR_BOMB)) {recordClearAll();}
+    if (activatedSpecials.some((act) => act.special === COMBO_CLEARS.BOARD || act.special === SPECIAL_TYPES.COLOR_BOMB)) { recordClearAll(); }
     let specialBonus = 0;
     if (activatedSpecials.length > 0) {
       if (typeof bonusOverride === 'number') {
@@ -435,12 +442,12 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
     // Mark cleared cells and count them toward objectives (newly spawned specials stay on the board).
     const clearedCellsList = [];
     for (const cell of cellsToClear) {
-      if (spawnMap.has(cell)) {continue;}
+      if (spawnMap.has(cell)) { continue; }
       clearedCellsList.push(cell);
-      if (!reduceMotion) {cell.classList.add('matched');}
+      if (!reduceMotion) { cell.classList.add('matched'); }
       const { symbol } = getTileData(cell);
       config.objectives.forEach(obj => {
-        if (symbol === obj.symbol) {matchedCounts[obj.label]++;}
+        if (symbol === obj.symbol) { matchedCounts[obj.label]++; }
       });
     }
 
@@ -489,7 +496,7 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
 
     if (!reduceMotion) {
       await wait(MATCH_CLEAR_DURATION_MS);
-      if (gameState.levelComplete || isStaleSwap(session)) {return { scoreGained, matchedCounts, config };}
+      if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
     }
 
     for (const cell of cellsToClear) {
@@ -505,7 +512,7 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
     if (!reduceMotion) {
       await wait(TILE_DROP_DURATION_MS);
       clearDropClasses(gameBoard);
-      if (gameState.levelComplete || isStaleSwap(session)) {return { scoreGained, matchedCounts, config };}
+      if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
     }
     wireUpCellEvents(
       gameBoard,
@@ -519,7 +526,7 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
     matches = findMatches(gameBoard, BOARD_SIZE);
     if (matches.length === 0 && !hasPossibleMoves(gameBoard, BOARD_SIZE)) {
       const { reshuffleBoard } = await import('./board.js');
-      if (gameState.levelComplete || isStaleSwap(session)) {return { scoreGained, matchedCounts, config };}
+      if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
       reshuffleBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbol, hasPossibleMoves, () => wireUpCellEvents(
         gameBoard,
         boardEventHandlers.onDragStart,
@@ -556,12 +563,12 @@ function updateScoreAndObjectives(scoreGained, matchedCounts, config) {
   gameState.objectivesLeft = gameState.objectivesLeft || {};
   config.objectives.forEach(obj => {
     const left = gameState.objectivesLeft[obj.label];
-    if (typeof left !== 'number') {gameState.objectivesLeft[obj.label] = obj.count;}
+    if (typeof left !== 'number') { gameState.objectivesLeft[obj.label] = obj.count; }
     if (matchedCounts[obj.label] > 0) {
       gameState.objectivesLeft[obj.label] = Math.max(0, gameState.objectivesLeft[obj.label] - matchedCounts[obj.label]);
     }
   });
-  updateObjectiveCounters(document.getElementById('objective-counters'), config.objectives, gameState, true);
+  updateObjectiveCounters(objectiveCounters), config.objectives, gameState, true);
 }
 
 
@@ -571,7 +578,7 @@ function updateScoreAndObjectives(scoreGained, matchedCounts, config) {
  * @returns {boolean}
  */
 function checkWinCondition(config) {
-  if (isZen()) {return false;}
+  if (isZen()) { return false; }
   return config.objectives.every(obj => gameState.objectivesLeft?.[obj.label] === 0);
 }
 
@@ -623,11 +630,11 @@ function getComboBonus(matches, chainCount) {
  * @param {number} [comboLevel]
  */
 function showScorePopup(points, cells, type = 'score', comboLevel = 1) {
-  if (!gameBoard || !points || !cells?.length) {return;}
+  if (!gameBoard || !points || !cells?.length) { return; }
 
   const popup = document.createElement('div');
   popup.className = `score-popup${type === 'combo' ? ' combo-popup' : ''}`;
-  popup.setAttribute('aria-hidden', 'true');  
+  popup.setAttribute('aria-hidden', 'true');
   popup.textContent = type === 'combo'
     ? `Combo x${comboLevel} +${points}`
     : `+${points}`;
@@ -655,16 +662,13 @@ function isKeepGoingUsed() {
 
 
 function showKeepGoingModal() {
-  const modal = document.getElementById('keepGoingModal');
-  if (modal) {
-    modal.classList.remove('hidden');
+  if (keepGoingModal) {
+    keepGoingModal.classList.remove('hidden');
 
-    const description = document.getElementById('keepGoingDescription');
-    if (description) {
-      description.textContent = `You've run out of moves. Keep going with +${KEEP_GOING_MOVES} moves or end the level?`;
+    if (keepGoingDescription) {
+      keepGoingDescription.textContent = `You've run out of moves. Keep going with +${KEEP_GOING_MOVES} moves or end the level?`;
     }
 
-    const keepGoingKeepBtn = document.getElementById('keepGoingKeepBtn');
     if (keepGoingKeepBtn) {
       keepGoingKeepBtn.textContent = `Keep Going (+${KEEP_GOING_MOVES} moves)`;
       keepGoingKeepBtn.focus();

@@ -568,7 +568,7 @@ function updateScoreAndObjectives(scoreGained, matchedCounts, config) {
       gameState.objectivesLeft[obj.label] = Math.max(0, gameState.objectivesLeft[obj.label] - matchedCounts[obj.label]);
     }
   });
-  updateObjectiveCounters(objectiveCounters), config.objectives, gameState, true);
+  updateObjectiveCounters(objectiveCounters, config.objectives, gameState, true);
 }
 
 

@@ -84,9 +84,9 @@ function bindEvents() {
               : "Your browser is blocking storage, so your progress won't be saved.";
         }
 
-        const confirmHomeButton = dom.confirmHomeBtn;
-        if (confirmHomeButton) {
-          confirmHomeButton.textContent = !inZenMode && saveWorks ? 'Save and go home' : 'Go home';
+        const confirmHomeBtn = dom.confirmHomeBtn;
+        if (confirmHomeBtn) {
+          confirmHomeBtn.textContent = !inZenMode && saveWorks ? 'Save and go home' : 'Go home';
         }
 
         const wasRunning = pauseTimerForModal(gameState);
@@ -119,7 +119,6 @@ function bindEvents() {
           }
         }
 
-        const confirmHomeBtn = dom.confirmHomeBtn;
         const cancelHomeBtn = dom.cancelHomeBtn;
         confirmHomeBtn.addEventListener('click', handleConfirm);
         cancelHomeBtn.addEventListener('click', handleCancel);
@@ -136,7 +135,7 @@ function bindEvents() {
   const keepProgressBtn = dom.keepProgressBtn;
   const startAgainBtn = dom.startAgainBtn;
   const restartGameBtn = dom.restartGameBtn;
-  if (restartGameBtn && restartGameBtn && keepProgressBtn && startAgainBtn) {
+  if (restartGameBtn && confirmRestartGameDialog && keepProgressBtn && startAgainBtn) {
     restartGameBtn.addEventListener('click', () => {
       if (confirmRestartGameDialog.open) { return; }
       confirmRestartGameDialog.returnValue = '';

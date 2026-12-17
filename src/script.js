@@ -40,13 +40,13 @@ import { KEEP_GOING_MOVES } from './constants.js';
 
 function bindEvents() {
   // Play Game button event
-  if (dom.playButton) {
-    dom.playButton.addEventListener('click', startGame);
+  if (dom.playBtn) {
+    dom.playBtn.addEventListener('click', startGame);
   }
 
   // Zen mode button event
-  if (dom.zenButton) {
-    dom.zenButton.addEventListener('click', startZenMode);
+  if (dom.zenBtn) {
+    dom.zenBtn.addEventListener('click', startZenMode);
   }
 
   // End session (Zen) shows the session summary; from there the player can
@@ -62,8 +62,8 @@ function bindEvents() {
   }
 
   // Continue Game button event
-  if (dom.continueButton) {
-    dom.continueButton.addEventListener('click', continueGame);
+  if (dom.continueBtn) {
+    dom.continueBtn.addEventListener('click', continueGame);
   }
 
   // Home button event (during gameplay)

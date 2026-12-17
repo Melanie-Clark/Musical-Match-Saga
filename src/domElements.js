@@ -1,9 +1,9 @@
 // domElements.js - Centralized DOM element references
 
 // Menu elements
-export const playButton = document.getElementById('playBtn');
-export const zenButton = document.getElementById('zenBtn');
-export const continueButton = document.getElementById('continueBtn');
+export const playBtn = document.getElementById('playBtn');
+export const zenBtn = document.getElementById('zenBtn');
+export const continueBtn = document.getElementById('continueBtn');
 export const continueDetail = document.getElementById('continueDetail');
 export const restartGameBtn = document.getElementById('restartGameBtn');
 export const howToPlayBtn = document.getElementById('howToPlayBtn');

@@ -8,6 +8,24 @@ import { stopTimer } from './timer.js';
 import { MOVE_BONUS, TIME_BONUS } from './constants.js';
 import { updateLivesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
 import { recordLevelWin, evaluateAchievements } from './achievements.js';
+import {
+    confirmNextLevelBtn,
+    congratsFinalScore,
+    congratsLeaderboardRank,
+    congratsModal,
+    congratsNewBest,
+    gameOverFinalScore,
+    gameOverLeaderboardRank,
+    gameOverLevel,
+    gameOverModal,
+    gameOverNewBest,
+    levelScore,
+    livesDisplay,
+    nextLevelModal,
+    nextLevelTitle,
+    scoreDisplay,
+    totalScoreDisplay
+} from './domElements.js';
 
 // The Best Score from when the current game started. Best Score is now saved
 // after every level won, so by the end of a game it already holds this run's
@@ -34,9 +52,8 @@ function rememberBestScore() {
 }
 
 // Show the "New best score!" line of a result modal only when a record was set.
-function toggleNewBest(id, isNewBest) {
-    const line = document.getElementById(id);
-    if (line) {line.classList.toggle('hidden', !isNewBest);}
+function toggleNewBest(line, isNewBest) {
+    if (line) { line.classList.toggle('hidden', !isNewBest); }
 }
 
 // A finished game is recorded once. A repeated finish for the same game (for
@@ -51,7 +68,7 @@ export function resetFinishedGameRecorded() {
 
 function ordinal(rank) {
     const tens = rank % 100;
-    if (tens >= 11 && tens <= 13) {return `${rank}th`;}
+    if (tens >= 11 && tens <= 13) { return `${rank}th`; }
     switch (rank % 10) {
         case 1: return `${rank}st`;
         case 2: return `${rank}nd`;
@@ -61,7 +78,7 @@ function ordinal(rank) {
 }
 
 function recordFinishedGame(score, level) {
-    if (finishedGameRecorded) {return null;}
+    if (finishedGameRecorded) { return null; }
     finishedGameRecorded = true;
     const { rank, saved } = addLeaderboardEntry({
         score,
@@ -69,15 +86,14 @@ function recordFinishedGame(score, level) {
         date: Date.now(),
         timerMode: gameState.timerMode
     });
-    if (!saved) {reportSaveFailureOnce();}
+    if (!saved) { reportSaveFailureOnce(); }
     return rank;
 }
 
 // Show the "3rd best game!" line of a result modal only when the finished
 // game made the leaderboard's top 10.
-function showLeaderboardRank(id, rank) {
-    const line = document.getElementById(id);
-    if (!line) {return;}
+function showLeaderboardRank(line, rank) {
+    if (!line) { return; }
     if (rank) {
         line.textContent = `${ordinal(rank)} best game!`;
         line.classList.remove('hidden');
@@ -90,7 +106,7 @@ const WIN_CELEBRATION_NOTES = ['🎵', '🎶', '🎵', '🎶', '🎼', '🎵', '
 const FINAL_CELEBRATION_NOTES = ['🎵', '🎶', '🎼', '✨', '🎉', '🎵', '🎶', '🎺', '🎻', '🎹', '🎶', '🎵', '✨', '🎉'];
 
 function launchWinCelebration(isFinalLevel) {
-    if (typeof document === 'undefined' || !document.body || prefersReducedMotion()) {return;}
+    if (typeof document === 'undefined' || !document.body || prefersReducedMotion()) { return; }
 
     const symbols = isFinalLevel ? FINAL_CELEBRATION_NOTES : WIN_CELEBRATION_NOTES;
     const container = document.createElement('div');
@@ -129,7 +145,7 @@ function launchWinCelebration(isFinalLevel) {
     container.addEventListener('animationend', (event) => {
         event.target?.remove?.();
         remaining -= 1;
-        if (remaining <= 0) {cleanup();}
+        if (remaining <= 0) { cleanup(); }
     });
 
     timerId = window.setTimeout(cleanup, totalCleanupMs);
@@ -147,15 +163,13 @@ function applyWinBonus() {
     gameState.score += total;
     gameState.totalScore += total;
 
-    const scoreEl = document.getElementById('scoreDisplay');
-    const totalEl = document.getElementById('totalScoreDisplay');
-    if (scoreEl) {updateScoreDisplay(scoreEl, gameState.score);}
-    if (totalEl) {updateTotalScoreDisplay(totalEl, gameState.totalScore);}
+    if (scoreDisplay) { updateScoreDisplay(scoreDisplay, gameState.score); }
+    if (totalScoreDisplay) { updateTotalScoreDisplay(totalScoreDisplay, gameState.totalScore); }
 }
 
 export function handleLevelWin() {
     // Zen sessions have no levels to win and never touch Best Score.
-    if (gameState.mode === 'zen') {return;}
+    if (gameState.mode === 'zen') { return; }
     gameState.levelComplete = true;
     gameState.timerActive = false;
     stopTimer(gameState);
@@ -169,7 +183,7 @@ export function handleLevelWin() {
     // Save the best score after every level won, not only the last. It is
     // saved silently: only the final results announce a new best.
     rememberBestScore();
-    if (!saveHighScore(gameState.totalScore).saved) {reportSaveFailureOnce();}
+    if (!saveHighScore(gameState.totalScore).saved) { reportSaveFailureOnce(); }
 
     if (isFinalLevel) {
         const finalScore = gameState.totalScore;
@@ -178,19 +192,17 @@ export function handleLevelWin() {
         // The score is already saved, so compare with the best from the start.
         const isNewBest = finalScore > bestScoreAtStart;
         resetBestScoreAtStart();
-        if (!saveHighestLevel(LEVELS.length).saved) {reportSaveFailureOnce();}
+        if (!saveHighestLevel(LEVELS.length).saved) { reportSaveFailureOnce(); }
         clearProgressOrReport();
         // The game is over, so there is no save for useThisTab() to re-apply.
         gameState.levelEndSave = null;
 
-        const congratsModal = document.getElementById('congratsModal');
-        const congratsFinalScore = document.getElementById('congratsFinalScore');
         if (congratsFinalScore) {
             congratsFinalScore.textContent = `Total Score: ${formatScore(finalScore)}`;
         }
-        toggleNewBest('congratsNewBest', isNewBest);
-        showLeaderboardRank('congratsLeaderboardRank', recordFinishedGame(finalScore, LEVELS.length));
-        if (congratsModal) {congratsModal.classList.remove('hidden');}
+        toggleNewBest(congratsNewBest, isNewBest);
+        showLeaderboardRank(congratsLeaderboardRank, recordFinishedGame(finalScore, LEVELS.length));
+        if (congratsModal) { congratsModal.classList.remove('hidden'); }
         launchWinCelebration(true);
         announce(isNewBest
             ? `Congratulations! You completed all levels. New best score: ${formatScore(finalScore)}!`
@@ -204,33 +216,30 @@ export function handleLevelWin() {
 
     // Save before showing the modal, so leaving now resumes the next level.
     // Keep the live state on the completed level until Next Level is pressed.
-    if (!saveHighestLevel(gameState.level).saved) {reportSaveFailureOnce();}
-    if (!saveLevelStart(gameState.level + 1, gameState.lives, gameState.totalScore, gameState.timerMode, { bestScoreAtStart })) {reportSaveFailureOnce();}
+    if (!saveHighestLevel(gameState.level).saved) { reportSaveFailureOnce(); }
+    if (!saveLevelStart(gameState.level + 1, gameState.lives, gameState.totalScore, gameState.timerMode, { bestScoreAtStart })) { reportSaveFailureOnce(); }
     // Remember what the result dialog saved, so useThisTab() can re-apply it;
     // autoSaveProgress() does nothing once levelComplete is true.
     gameState.levelEndSave = { level: gameState.level + 1, lives: gameState.lives, totalScore: gameState.totalScore, keepGoingUsed: false, bestScoreAtStart };
 
     // Show next level modal and ensure Next Level button is visible
-    const nextLevelModal = document.getElementById('nextLevelModal');
-    const nextLevelTitle = document.getElementById('nextLevelTitle');
     if (nextLevelTitle) {
         nextLevelTitle.textContent = `Level ${gameState.level} complete!`;
     }
-    const confirmNextLevelBtn = document.getElementById('confirmNextLevelBtn');
-    const levelScore = document.getElementById('levelScore');
+
     if (levelScore) {
         levelScore.textContent = `Score: ${formatScore(gameState.score)}`;
         levelScore.classList.remove('hidden');
     }
-    if (nextLevelModal) {nextLevelModal.classList.remove('hidden');}
-    if (confirmNextLevelBtn) {confirmNextLevelBtn.classList.remove('hidden');}
+    if (nextLevelModal) { nextLevelModal.classList.remove('hidden'); }
+    if (confirmNextLevelBtn) { confirmNextLevelBtn.classList.remove('hidden'); }
     launchWinCelebration(false);
     announce(`Level ${gameState.level} complete! Score: ${formatScore(gameState.score)}. Ready for the next challenge.`);
 }
 
 export function handleLevelLose(restartContainer, restartBtn, nextLevelBtn) {
     // Zen sessions never end on their own and never cost a life.
-    if (gameState.mode === 'zen') {return;}
+    if (gameState.mode === 'zen') { return; }
     gameState.levelComplete = true;
     gameState.timerActive = false;
     stopTimer(gameState);
@@ -239,7 +248,6 @@ export function handleLevelLose(restartContainer, restartBtn, nextLevelBtn) {
     // Decrement lives and update display
     if (Number.isFinite(gameState.lives) && gameState.lives > 0) {
         gameState.lives--;
-        const livesDisplay = document.getElementById('livesDisplay');
         if (livesDisplay) {
             updateLivesDisplay(livesDisplay, gameState.lives);
         }
@@ -256,24 +264,22 @@ export function handleLevelLose(restartContainer, restartBtn, nextLevelBtn) {
         // Save the score if it's a record. Earlier levels may have saved it
         // already, so compare with the best from when the game started.
         rememberBestScore();
-        if (!saveHighScore(finalScore).saved) {reportSaveFailureOnce();}
+        if (!saveHighScore(finalScore).saved) { reportSaveFailureOnce(); }
         const isNewBest = finalScore > bestScoreAtStart;
         resetBestScoreAtStart();
         clearProgressOrReport();
         // The game is over, so there is no save for useThisTab() to re-apply.
         gameState.levelEndSave = null;
 
-        const gameOverModal = document.getElementById('gameOverModal');
-        const gameOverFinalScore = document.getElementById('gameOverFinalScore');
         if (gameOverFinalScore) {
             gameOverFinalScore.textContent = `Total Score: ${formatScore(finalScore)}`;
         }
-        const gameOverLevel = document.getElementById('gameOverLevel');
+
         if (gameOverLevel) {
             gameOverLevel.textContent = `You reached level ${level} of ${LEVELS.length}`;
         }
-        toggleNewBest('gameOverNewBest', isNewBest);
-        showLeaderboardRank('gameOverLeaderboardRank', recordFinishedGame(finalScore, level));
+        toggleNewBest(gameOverNewBest, isNewBest);
+        showLeaderboardRank(gameOverLeaderboardRank, recordFinishedGame(finalScore, level));
         if (gameOverModal) {
             gameOverModal.classList.remove('hidden');
         }
@@ -292,11 +298,10 @@ export function handleLevelLose(restartContainer, restartBtn, nextLevelBtn) {
     gameState.totalScore = Math.max(0, gameState.totalScore - gameState.score);
     gameState.score = 0;
     rememberBestScore();
-    const scoreEl = document.getElementById('scoreDisplay');
-    const totalEl = document.getElementById('totalScoreDisplay');
-    if (scoreEl) {updateScoreDisplay(scoreEl, gameState.score);}
-    if (totalEl) {updateTotalScoreDisplay(totalEl, gameState.totalScore);}
-    if (!saveLevelStart(gameState.level, gameState.lives, gameState.totalScore, gameState.timerMode, { keepGoingUsed: gameState.keepGoingUsed, bestScoreAtStart })) {reportSaveFailureOnce();}
+
+    if (scoreDisplay) { updateScoreDisplay(scoreDisplay, gameState.score); }
+    if (totalScoreDisplay) { updateTotalScoreDisplay(totalScoreDisplay, gameState.totalScore); }
+    if (!saveLevelStart(gameState.level, gameState.lives, gameState.totalScore, gameState.timerMode, { keepGoingUsed: gameState.keepGoingUsed, bestScoreAtStart })) { reportSaveFailureOnce(); }
     // Remember what the result dialog saved, so useThisTab() can re-apply it;
     // autoSaveProgress() does nothing once levelComplete is true.
     gameState.levelEndSave = { level: gameState.level, lives: gameState.lives, totalScore: gameState.totalScore, keepGoingUsed: gameState.keepGoingUsed === true, bestScoreAtStart };

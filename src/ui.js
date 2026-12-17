@@ -1,4 +1,10 @@
 import { formatScore } from './utils.js';
+import {
+  gameBoardContainer,
+  scoreMovesWrapper,
+  levelDisplay,
+  totalScoreDisplay
+} from './domElements.js';
 
 export function showMenuPage(heading, subtitle, menu, gameBoard, movesDisplay, scoreDisplay, timerDisplay, livesDisplay, restartContainer) {
   const elementsToShow = [heading, subtitle, menu];
@@ -9,10 +15,10 @@ export function showMenuPage(heading, subtitle, menu, gameBoard, movesDisplay, s
     timerDisplay,
     livesDisplay,
     restartContainer,
-    document.getElementById('game-board-container'),
-    document.getElementById('score-moves-wrapper'),
-    document.getElementById('levelDisplay'),
-    document.getElementById('totalScoreDisplay')
+    gameBoardContainer,
+    scoreMovesWrapper,
+    levelDisplay,
+    totalScoreDisplay
   ];
 
   elementsToShow.forEach(el => el?.classList.remove('hidden'));
@@ -46,7 +52,7 @@ export function updateHighScoreDisplay(highScoreDisplay, highScore) {
 
 
 export function updateObjectiveCounters(objectiveCountersContainer, objectives, state, animateChanges = false) {
-  if (!objectiveCountersContainer) {return;}
+  if (!objectiveCountersContainer) { return; }
   const previousValues = Array.from(objectiveCountersContainer.children, counter => Number(counter.dataset.value));
   objectiveCountersContainer.innerHTML = objectives
     .map((obj, index) => {
@@ -57,12 +63,12 @@ export function updateObjectiveCounters(objectiveCountersContainer, objectives, 
 
       if (left <= 0) {
         classes.push('done');
-        if (decreased && previousValue > 0) {classes.push('objective-counter-complete-pop');}
+        if (decreased && previousValue > 0) { classes.push('objective-counter-complete-pop'); }
         const name = obj.label.charAt(0).toUpperCase() + obj.label.slice(1);
         return `<span class="${classes.join(' ')}" data-value="${left}" role="img" aria-label="${name}: done"><span class="objective-symbol">${obj.symbol}</span>: ✓</span>`;
       }
 
-      if (decreased) {classes.push('objective-counter-pulse');}
+      if (decreased) { classes.push('objective-counter-pulse'); }
       const classAttribute = classes.length ? ` class="${classes.join(' ')}"` : '';
       return `<span${classAttribute} data-value="${left}">${obj.symbol}: ${left}</span>`;
     })
@@ -70,7 +76,7 @@ export function updateObjectiveCounters(objectiveCountersContainer, objectives, 
 }
 
 export function updateTimerDisplay(timerDisplay, timer) {
-  if (!timerDisplay) {return;}
+  if (!timerDisplay) { return; }
 
   timerDisplay.textContent = `Time: ${timer}s`;
   if (timerDisplay.classList) {

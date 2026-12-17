@@ -1,4 +1,5 @@
 import { showElement, hideElement, announce, formatScore, prefersReducedMotion } from '../src/utils.js';
+import { srAnnouncer } from '../src/domElements.js';
 
 describe('utils', () => {
   test('showElement removes hidden class', () => {
@@ -27,9 +28,7 @@ describe('announce', () => {
   let announcer;
 
   beforeEach(() => {
-    announcer = document.createElement('div');
-    announcer.id = 'sr-announcer';
-    document.body.appendChild(announcer);
+    document.body.appendChild(srAnnouncer);
   });
 
   afterEach(() => {

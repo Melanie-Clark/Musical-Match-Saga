@@ -1,4 +1,3 @@
-
 // boardController.js - Handles board swapping and match resolution logic
 import { swapCellContents, scoreForMatch } from './game.js';
 import { getLevelConfig } from './levels.js';

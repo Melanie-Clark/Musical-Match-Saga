@@ -1098,8 +1098,7 @@ describe('gameController flow', () => {
     });
 
     test('announces the same message it displays', () => {
-      const announcer = document.createElement('div');
-      announcer.id = 'sr-announcer';
+      const announcer = dom.srAnnouncer
       document.body.appendChild(announcer);
       jest.useFakeTimers();
       try {

@@ -1,4 +1,5 @@
 // utils.js - General utility functions
+import { srAnnouncer } from './domElements.js';
 
 /**
  * Reports whether the player has asked for reduced motion.
@@ -41,7 +42,7 @@ export function hideElement(element) {
  * @param {string} message
  */
 export function announce(message) {
-  const announcer = document.getElementById('sr-announcer');
+  const announcer = srAnnouncer;
   if (!announcer || !message) {return;}
   announcer.textContent = '';
   // Force a reflow/microtask so identical consecutive messages re-announce.

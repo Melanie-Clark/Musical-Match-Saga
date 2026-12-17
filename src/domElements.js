@@ -116,3 +116,6 @@ export const otherTabGoHomeBtn = document.getElementById('otherTabGoHomeBtn');
 export const saveFailedNotice = document.getElementById('saveFailedNotice');
 // Storage warning on the home screen
 export const storageNotice = document.getElementById('storageNotice');
+
+// Accessibility elements
+export const srAnnouncer = document.getElementById('sr-announcer');

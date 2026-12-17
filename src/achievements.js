@@ -2,6 +2,10 @@
 // achievements screen rendering.
 import { LEVELS } from './levels.js';
 import { getUnlockedAchievements, saveUnlockedAchievements } from './storage.js';
+import {
+  achievementsList,
+  achievementToasts
+} from './domElements.js';
 
 // Live progress of the current game session. The checks read from this
 // object; evaluateAchievements() turns it into unlocks.
@@ -96,24 +100,24 @@ export function recordMatchInfo(matchedCounts) {
   let total = 0;
   if (matchedCounts && typeof matchedCounts === 'object') {
     for (const value of Object.values(matchedCounts)) {
-      if (typeof value !== 'number') {continue;}
+      if (typeof value !== 'number') { continue; }
       total += value;
     }
   }
-  if (total > 0) {progress.firstMatch = true;}
+  if (total > 0) { progress.firstMatch = true; }
 }
 
 // Called once for every actual match group with that group's size. Only the
 // largest real group counts, so accumulated objective totals or special
 // clears cannot fake a five-match.
 export function recordMatchGroup(size) {
-  if (typeof size !== 'number' || size <= 0) {return;}
-  if (size > progress.maxMatchSize) {progress.maxMatchSize = size;}
+  if (typeof size !== 'number' || size <= 0) { return; }
+  if (size > progress.maxMatchSize) { progress.maxMatchSize = size; }
 }
 
 // Called once per match wave with the current chain count.
 export function recordChain(chainCount) {
-  if (chainCount > progress.chainDepth) {progress.chainDepth = chainCount;}
+  if (chainCount > progress.chainDepth) { progress.chainDepth = chainCount; }
 }
 
 // Called when a clear-all (star) special is triggered.
@@ -133,7 +137,7 @@ export function recordLevelWin(level, movesLeft) {
   if ((Number.isFinite(movesLeft) ? movesLeft : 0) >= 5) {
     progress.finishedWithMovesLeft = true;
   }
-  if (level >= LEVELS.length) {progress.allLevelsComplete = true;}
+  if (level >= LEVELS.length) { progress.allLevelsComplete = true; }
 }
 
 function buildContext() {
@@ -161,10 +165,10 @@ export function evaluateAchievements() {
   const unlocked = getUnlockedAchievements();
   const newly = [];
   for (const achievement of ACHIEVEMENTS) {
-    if (unlocked.includes(achievement.id) || announcedUnlocks.has(achievement.id)) {continue;}
-    if (achievement.check(ctx)) {newly.push(achievement.id);}
+    if (unlocked.includes(achievement.id) || announcedUnlocks.has(achievement.id)) { continue; }
+    if (achievement.check(ctx)) { newly.push(achievement.id); }
   }
-  if (newly.length === 0) {return [];}
+  if (newly.length === 0) { return []; }
 
   const all = Array.from(new Set([...unlocked, ...newly]));
   if (!saveUnlockedAchievements(all)) {
@@ -187,8 +191,8 @@ export function evaluateAchievements() {
 
 // A small message that fades, without interrupting play.
 function showUnlockToast(achievement) {
-  if (typeof document === 'undefined') {return;}
-  let container = document.getElementById('achievementToasts');
+  if (typeof document === 'undefined') { return; }
+  let container = achievementToasts;
   if (!container) {
     container = document.createElement('div');
     container.id = 'achievementToasts';
@@ -207,8 +211,8 @@ function showUnlockToast(achievement) {
 // Renders the achievements list (badges with name, description and locked
 // or unlocked state) into the given element, or #achievementsList.
 export function renderAchievementsScreen(listEl) {
-  const el = listEl || document.getElementById('achievementsList');
-  if (!el || typeof document === 'undefined') {return;}
+  const el = listEl || achievementsList;
+  if (!el || typeof document === 'undefined') { return; }
   const unlocked = getUnlockedAchievements();
   el.innerHTML = '';
   for (const achievement of ACHIEVEMENTS) {

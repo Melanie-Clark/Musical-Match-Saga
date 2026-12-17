@@ -60,6 +60,7 @@ export const achievementsBtn = document.getElementById('achievementsBtn');
 export const achievementsModal = document.getElementById('achievementsModal');
 export const achievementsList = document.getElementById('achievementsList');
 export const closeAchievementsBtn = document.getElementById('closeAchievementsBtn');
+export const achievementToasts = document.getElementById('achievementToasts');
 
 // Leaderboard modal
 export const leaderboardModal = document.getElementById('leaderboardModal');
@@ -111,6 +112,9 @@ export const otherTabModal = document.getElementById('otherTabModal');
 export const otherTabMessage = document.getElementById('otherTabMessage');
 export const otherTabUseThisBtn = document.getElementById('otherTabUseThisBtn');
 export const otherTabGoHomeBtn = document.getElementById('otherTabGoHomeBtn');
+
+// tutorial styles
+export const tutorialStyles = document.getElementById('tutorial-styles');
 
 // Save notice
 export const saveFailedNotice = document.getElementById('saveFailedNotice');

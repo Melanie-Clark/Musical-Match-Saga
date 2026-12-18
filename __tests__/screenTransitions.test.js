@@ -72,7 +72,7 @@ describe('screen transitions', () => {
     finishAnimation(document.getElementById('game-board-container'));
     controller.nextLevel();
     const board = document.getElementById('gameBoard');
-    expect(document.getElementById('levelDisplay').textContent).toBe('Level 2');
+    expect(document.getElementById('levelDisplay').textContent).toBe('Level 2 of 20');
     expect(document.activeElement).toBe(document.getElementById('levelDisplay'));
     expect(board.classList.contains('level-entering')).toBe(true);
     expect(gameState.timerInterval).toBeNull();

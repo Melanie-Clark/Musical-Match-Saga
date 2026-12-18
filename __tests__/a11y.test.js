@@ -7,8 +7,9 @@
 import fs from 'fs';
 import path from 'path';
 import { axe, toHaveNoViolations } from 'jest-axe';
-import { stopTimer } from '../src/timer.js';
-import { gameState } from '../src/gameState.js';
+
+let stopTimer;
+let gameState;
 
 expect.extend(toHaveNoViolations);
 
@@ -49,11 +50,15 @@ function loadStylesheet(relPath) {
 
 describe('accessibility checks with axe', () => {
   beforeAll(async () => {
+    jest.resetModules();
     loadRealPage();
+    await import('../src/domElements.js');
     loadStylesheet('styles/base.css');
     // Axe hit-tests open native dialogs, but jsdom has no layout or hit testing.
     document.elementFromPoint ??= () => null;
     await import('../src/script.js');
+    ({ stopTimer } = await import('../src/timer.js'));
+    ({ gameState } = await import('../src/gameState.js'));
     document.dispatchEvent(new Event('DOMContentLoaded'));
   });
 

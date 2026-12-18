@@ -195,6 +195,19 @@ describe('gameController flow', () => {
     dom.zenSummaryLongestCombo = el();
     dom.zenSummaryContinueBtn = document.createElement('button');
     dom.zenSummaryHomeBtn = document.createElement('button');
+    dom.keepGoingModal = el(true);
+    dom.keepGoingKeepBtn = document.createElement('button');
+    dom.keepGoingKeepBtn.id = 'keepGoingKeepBtn';
+    dom.keepGoingModal.appendChild(dom.keepGoingKeepBtn);
+    dom.keepGoingEndBtn = document.createElement('button');
+    dom.keepGoingEndBtn.id = 'keepGoingEndBtn';
+    dom.keepGoingModal.appendChild(dom.keepGoingEndBtn);
+    dom.keepGoingDescription = document.createElement('p');
+    dom.keepGoingDescription.id = 'keepGoingDescription';
+    dom.keepGoingModal.appendChild(dom.keepGoingDescription);
+    dom.srAnnouncer = document.createElement('div');
+    dom.srAnnouncer.id = 'sr-announcer';
+    dom.srAnnouncer.setAttribute('aria-live', 'assertive');
 
     // Reset the shared gameState singleton to a known baseline.
     Object.assign(gameState, {
@@ -650,6 +663,8 @@ describe('gameController flow', () => {
     keepBtn.id = 'keepGoingKeepBtn';
     modal.appendChild(keepBtn);
     document.body.appendChild(modal);
+    dom.keepGoingModal = modal;
+    dom.keepGoingKeepBtn = keepBtn;
     // A level screen in the document, so a focus change would be visible.
     document.body.appendChild(dom.levelDisplay);
     try {

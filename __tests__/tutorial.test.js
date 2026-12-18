@@ -13,15 +13,13 @@ describe('guided tutorial', () => {
   beforeEach(async () => {
     jest.resetModules();
     document.body.innerHTML = '<div id="gameBoard"></div><div id="srAnnouncements"></div>';
+<<<<<<<<< Temporary merge branch 1
+    resetTutorialStatus();
+=========
+    localStorage.clear();
     ({ showTutorial, hideTutorialOverlay } = await import('../src/tutorial.js'));
     utils = await import('../src/utils.js');
-    ({
-      hasTutorialCompleted,
-      markTutorialCompleted,
-      resetTutorialStatus,
-      TUTORIAL_COMPLETED_KEY
-    } = await import('../src/storage.js'));
-    resetTutorialStatus();
+>>>>>>>>> Temporary merge branch 2
     hideTutorialOverlay();
   });
 

@@ -113,9 +113,6 @@ export const otherTabMessage = document.getElementById('otherTabMessage');
 export const otherTabUseThisBtn = document.getElementById('otherTabUseThisBtn');
 export const otherTabGoHomeBtn = document.getElementById('otherTabGoHomeBtn');
 
-// tutorial styles
-export const tutorialStyles = document.getElementById('tutorial-styles');
-
 // Save notice
 export const saveFailedNotice = document.getElementById('saveFailedNotice');
 // Storage warning on the home screen

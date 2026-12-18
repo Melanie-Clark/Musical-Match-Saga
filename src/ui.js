@@ -37,9 +37,9 @@ export function updateScoreDisplay(scoreDisplay, score) {
   scoreDisplay.textContent = `Score: ${formatScore(score)}`;
 }
 
-export function updateTotalScoreDisplay(totalScoreDisplay, totalScore) {
-  if (totalScoreDisplay) {
-    totalScoreDisplay.textContent = `Total Score: ${formatScore(totalScore)}`;
+export function updateTotalScoreDisplay(display, totalScore) {
+  if (display) {
+    display.textContent = `Total Score: ${formatScore(totalScore)}`;
   }
 }
 

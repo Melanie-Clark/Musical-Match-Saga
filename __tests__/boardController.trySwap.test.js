@@ -419,7 +419,6 @@ describe('trySwap', () => {
       expect(levelOutcomesMock.handleLevelWin).not.toHaveBeenCalled();
       expect(levelOutcomesMock.handleLevelLose).not.toHaveBeenCalled();
       // The Keep Going offer is a levels-only escape from running out of moves.
-      const keepGoingModal = document.getElementById('keepGoingModal');
       expect(keepGoingModal?.classList.contains('hidden') ?? true).toBe(true);
     });
 

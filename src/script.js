@@ -190,7 +190,7 @@ function bindEvents() {
     });
   }
   if (dom.howToPlayModal) {
-    const tutorialLink = dom.howToPlayModal.querySelector('#playTutorialLink');
+    const tutorialLink = dom.playTutorialLink;
     if (tutorialLink) {
       tutorialLink.addEventListener('click', (e) => {
         e.preventDefault();

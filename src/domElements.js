@@ -54,6 +54,7 @@ export const levelScore = document.getElementById('levelScore');
 // How to play modal
 export const howToPlayModal = document.getElementById('howToPlayModal');
 export const closeHowToPlay = document.getElementById('closeHowToPlay');
+export const playTutorialLink = document.getElementById('playTutorialLink');
 
 // Achievements modal
 export const achievementsBtn = document.getElementById('achievementsBtn');

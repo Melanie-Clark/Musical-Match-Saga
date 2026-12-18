@@ -267,7 +267,7 @@ describe('gameController flow', () => {
     expect(gameState.timerActive).toBe(true);
     expect(gameState.score).toBe(0);
     expect(gameState.objectivesLeft.alpha).toBe(2);
-    expect(dom.levelDisplay.textContent).toBe('Level 1');
+    expect(dom.levelDisplay.textContent).toBe('Level 1 of 2');
     expect(boardMock.generateGameBoard).toHaveBeenCalled();
     expect(timerMock.startTimer).toHaveBeenCalled();
   });
@@ -339,7 +339,7 @@ describe('gameController flow', () => {
       let textAtFocus;
       dom.levelDisplay.addEventListener('focus', () => { textAtFocus = dom.levelDisplay.textContent; });
       startGame();
-      expect(textAtFocus).toBe('Level 1');
+      expect(textAtFocus).toBe('Level 1 of 2');
     });
 
     test('continueGame focuses the level heading', () => {
@@ -1585,7 +1585,7 @@ describe('gameController flow', () => {
     expect(gameState.movesLeft).toBe(0);
     expect(gameState.lives).toBe(INITIAL_LIVES);
     // HUD shows level-1 values while the tutorial is open so steps 2-3 are meaningful.
-    expect(dom.levelDisplay.textContent).toBe('Level 1');
+    expect(dom.levelDisplay.textContent).toBe('Level 1 of 2');
     expect(dom.timerDisplay.textContent).toBe(`Time: ${mockLevels[0].timer}s`);
     expect(uiMock.updateMovesDisplay).toHaveBeenCalledWith(dom.movesDisplay, mockLevels[0].moves);
     expect(uiMock.updateObjectiveCounters).toHaveBeenCalledWith(

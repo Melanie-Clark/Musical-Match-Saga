@@ -596,7 +596,7 @@ function renderTutorialHud(config) {
   });
 
   if (dom.levelDisplay) {
-    dom.levelDisplay.textContent = 'Level 1';
+    dom.levelDisplay.textContent = 'Level 1 of ' + LEVELS.length;
   }
   updateTimerDisplay(dom.timerDisplay, previewTimer);
   if (timerMode === 'off') {
@@ -952,7 +952,7 @@ export function startLevel(levelNumber, transition = null) {
 }
 
 function renderLevel(config) {
-  dom.levelDisplay.textContent = 'Level ' + gameState.level;
+  dom.levelDisplay.textContent = 'Level ' + gameState.level + ' of ' + LEVELS.length;
 
   updateTimerDisplay(dom.timerDisplay, gameState.timer);
   updateMovesDisplay(dom.movesDisplay, gameState.movesLeft);

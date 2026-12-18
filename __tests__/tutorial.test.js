@@ -1,16 +1,26 @@
 /**
  * @jest-environment jsdom
  */
-import { hasTutorialCompleted, markTutorialCompleted, resetTutorialStatus, TUTORIAL_COMPLETED_KEY } from '../src/storage.js';
-
 let showTutorial;
 let hideTutorialOverlay;
 let utils;
+let hasTutorialCompleted;
+let markTutorialCompleted;
+let resetTutorialStatus;
+let TUTORIAL_COMPLETED_KEY;
 
 describe('guided tutorial', () => {
   beforeEach(async () => {
     jest.resetModules();
     document.body.innerHTML = '<div id="gameBoard"></div><div id="srAnnouncements"></div>';
+    ({ showTutorial, hideTutorialOverlay } = await import('../src/tutorial.js'));
+    utils = await import('../src/utils.js');
+    ({
+      hasTutorialCompleted,
+      markTutorialCompleted,
+      resetTutorialStatus,
+      TUTORIAL_COMPLETED_KEY
+    } = await import('../src/storage.js'));
     resetTutorialStatus();
     hideTutorialOverlay();
   });

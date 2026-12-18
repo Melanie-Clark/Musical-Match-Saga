@@ -6,8 +6,8 @@ import path from 'path';
 // like the modals' Cancel buttons, and makes Restart Game a quiet text-style
 // button. The checks read home.css the same way the other style tests do.
 
-const css = fs.readFileSync(path.resolve(__dirname, '..', 'styles', 'home.css'), 'utf8');
-const baseCss = fs.readFileSync(path.resolve(__dirname, '..', 'styles', 'base.css'), 'utf8');
+const css = fs.readFileSync(path.resolve(__dirname, '..', 'styles', 'home.css'), 'utf8').replace(/\r\n/g, '\n');
+const baseCss = fs.readFileSync(path.resolve(__dirname, '..', 'styles', 'base.css'), 'utf8').replace(/\r\n/g, '\n');
 
 function ruleBody(header) {
   const start = css.indexOf(header);

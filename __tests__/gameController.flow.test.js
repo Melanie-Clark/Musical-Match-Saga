@@ -1591,6 +1591,37 @@ describe('gameController flow', () => {
     expect(gameState.lives).toBe(INITIAL_LIVES);
   });
 
+  test('with storage blocked, only the first game shows the tutorial unless replayed', () => {
+    const storage = jest.requireActual('../src/storage.js');
+    const blocked = () => { throw new Error('storage blocked'); };
+    const read = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    const write = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+    storageMock.hasTutorialCompleted
+      .mockImplementationOnce(storage.hasTutorialCompleted)
+      .mockImplementationOnce(storage.hasTutorialCompleted);
+    storageMock.markTutorialCompleted.mockImplementationOnce(storage.markTutorialCompleted);
+
+    try {
+      startGame();
+      const overlay = document.querySelector('.tutorial-overlay');
+      expect(overlay).not.toBeNull();
+      overlay.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(document.querySelector('.tutorial-overlay')).toBeNull();
+
+      startGame();
+      expect(document.querySelector('.tutorial-overlay')).toBeNull();
+
+      replayTutorial();
+      const replay = document.querySelector('.tutorial-overlay');
+      expect(replay).not.toBeNull();
+      replay.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    } finally {
+      read.mockRestore();
+      write.mockRestore();
+      storage.resetTutorialStatus();
+    }
+  });
+
   test('replayTutorial preserves an existing saved game and returns to the menu on completion', () => {
     const savedProgress = {
       level: 2,

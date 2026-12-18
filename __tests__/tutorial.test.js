@@ -8,7 +8,7 @@ import * as utils from '../src/utils.js';
 describe('guided tutorial', () => {
   beforeEach(() => {
     document.body.innerHTML = '<div id="gameBoard"></div><div id="srAnnouncements"></div>';
-    localStorage.clear();
+    resetTutorialStatus();
     hideTutorialOverlay();
   });
 
@@ -164,11 +164,15 @@ describe('guided tutorial', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  test('resetTutorialStatus safely handles storage errors', () => {
-    const removeSpy = jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
-      throw new Error('storage blocked');
-    });
-    expect(() => resetTutorialStatus()).not.toThrow();
-    removeSpy.mockRestore();
+  test('reset clears the visit flag when storage is blocked', () => {
+    const blocked = () => { throw new Error('storage blocked'); };
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(blocked);
+
+    markTutorialCompleted();
+    expect(hasTutorialCompleted()).toBe(true);
+    resetTutorialStatus();
+    expect(hasTutorialCompleted()).toBe(false);
   });
 });

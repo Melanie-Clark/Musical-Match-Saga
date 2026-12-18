@@ -105,8 +105,13 @@ function cleanHighScore(value) {
   return Number.isInteger(value) && value >= 0 ? value : 0;
 }
 
-// Tutorial completion state
+// Remember completion for this page even when the browser blocks storage.
+let tutorialCompletedThisVisit = false;
+
 export function hasTutorialCompleted() {
+  if (tutorialCompletedThisVisit) {
+    return true;
+  }
   try {
     const data = localStorage.getItem(TUTORIAL_COMPLETED_KEY);
     return data === 'true';
@@ -116,6 +121,7 @@ export function hasTutorialCompleted() {
 }
 
 export function markTutorialCompleted() {
+  tutorialCompletedThisVisit = true;
   try {
     localStorage.setItem(TUTORIAL_COMPLETED_KEY, 'true');
   } catch {
@@ -124,6 +130,7 @@ export function markTutorialCompleted() {
 }
 
 export function resetTutorialStatus() {
+  tutorialCompletedThisVisit = false;
   try {
     localStorage.removeItem(TUTORIAL_COMPLETED_KEY);
   } catch {

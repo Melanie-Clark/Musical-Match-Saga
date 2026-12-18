@@ -1,13 +1,27 @@
 /**
  * @jest-environment jsdom
  */
-import { showTutorial, hideTutorialOverlay } from '../src/tutorial.js';
-import { hasTutorialCompleted, markTutorialCompleted, resetTutorialStatus, TUTORIAL_COMPLETED_KEY } from '../src/storage.js';
-import * as utils from '../src/utils.js';
+let showTutorial;
+let hideTutorialOverlay;
+let utils;
+let hasTutorialCompleted;
+let markTutorialCompleted;
+let resetTutorialStatus;
+let TUTORIAL_COMPLETED_KEY;
 
 describe('guided tutorial', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    jest.resetModules();
     document.body.innerHTML = '<div id="gameBoard"></div><div id="srAnnouncements"></div>';
+    localStorage.clear();
+    ({ showTutorial, hideTutorialOverlay } = await import('../src/tutorial.js'));
+    utils = await import('../src/utils.js');
+    ({
+      hasTutorialCompleted,
+      markTutorialCompleted,
+      resetTutorialStatus,
+      TUTORIAL_COMPLETED_KEY
+    } = await import('../src/storage.js'));
     resetTutorialStatus();
     hideTutorialOverlay();
   });
@@ -48,10 +62,7 @@ describe('guided tutorial', () => {
   });
 
   test('keeps background board cells out of tab order, traps Tab inside modal, and restores focus on close', () => {
-    document.body.innerHTML =
-      '<button id="triggerBtn">Open</button>' +
-      '<div id="gameBoard"></div>' +
-      '<div id="srAnnouncements"></div>';
+    document.body.insertAdjacentHTML('afterbegin', '<button id="triggerBtn">Open</button>');
     const trigger = document.getElementById('triggerBtn');
     trigger.focus();
     expect(document.activeElement).toBe(trigger);

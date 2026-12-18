@@ -108,9 +108,9 @@ function focusOn(element) {
 
 // Home: Continue if it is showing, otherwise the title.
 function focusHomeScreen() {
-  const continueShowing = dom.continueButton &&
-    !dom.continueButton.classList.contains('hidden');
-  focusOn(continueShowing ? dom.continueButton : dom.heading);
+  const continueShowing = dom.continueBtn &&
+    !dom.continueBtn.classList.contains('hidden');
+  focusOn(continueShowing ? dom.continueBtn : dom.heading);
 }
 
 // Level: the level heading, once it holds the right level number.
@@ -232,25 +232,25 @@ export function showMenu({ moveFocus = true } = {}) {
   }
   if (savedProgress) {
     // If there's saved progress, show Continue and Restart, hide Play
-    if (dom.continueButton) {
-      showElement(dom.continueButton);
+    if (dom.continueBtn) {
+      showElement(dom.continueBtn);
     }
     if (dom.restartGameBtn) {
       showElement(dom.restartGameBtn);
     }
-    if (dom.playButton) {
-      hideElement(dom.playButton);
+    if (dom.playBtn) {
+      hideElement(dom.playBtn);
     }
   } else {
     // If no saved progress, show Play and hide Continue and Restart
-    if (dom.continueButton) {
-      hideElement(dom.continueButton);
+    if (dom.continueBtn) {
+      hideElement(dom.continueBtn);
     }
     if (dom.restartGameBtn) {
       hideElement(dom.restartGameBtn);
     }
-    if (dom.playButton) {
-      showElement(dom.playButton);
+    if (dom.playBtn) {
+      showElement(dom.playBtn);
     }
   }
   

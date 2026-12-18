@@ -161,10 +161,10 @@ describe('gameController flow', () => {
     dom.totalScoreDisplay = el(true);
     dom.highScoreDisplay = el(true);
     dom.highestLevelDisplay = el(true);
-    dom.continueButton = document.createElement('button');
-    dom.continueButton.classList.add('hidden');
+    dom.continueBtn = document.createElement('button');
+    dom.continueBtn.classList.add('hidden');
     dom.restartGameBtn = el(true);
-    dom.playButton = el();
+    dom.playBtn = el();
     dom.homeBtn = el(true);
     dom.restartLevelModal = el(true);
     dom.confirmRestartBtn = el();
@@ -195,6 +195,19 @@ describe('gameController flow', () => {
     dom.zenSummaryLongestCombo = el();
     dom.zenSummaryContinueBtn = document.createElement('button');
     dom.zenSummaryHomeBtn = document.createElement('button');
+    dom.keepGoingModal = el(true);
+    dom.keepGoingKeepBtn = document.createElement('button');
+    dom.keepGoingKeepBtn.id = 'keepGoingKeepBtn';
+    dom.keepGoingModal.appendChild(dom.keepGoingKeepBtn);
+    dom.keepGoingEndBtn = document.createElement('button');
+    dom.keepGoingEndBtn.id = 'keepGoingEndBtn';
+    dom.keepGoingModal.appendChild(dom.keepGoingEndBtn);
+    dom.keepGoingDescription = document.createElement('p');
+    dom.keepGoingDescription.id = 'keepGoingDescription';
+    dom.keepGoingModal.appendChild(dom.keepGoingDescription);
+    dom.srAnnouncer = document.createElement('div');
+    dom.srAnnouncer.id = 'sr-announcer';
+    dom.srAnnouncer.setAttribute('aria-live', 'assertive');
 
     // Reset the shared gameState singleton to a known baseline.
     Object.assign(gameState, {
@@ -283,8 +296,8 @@ describe('gameController flow', () => {
     startLevel(999);
     expect(dom.container.classList.contains('game-active')).toBe(false);
     // No saved progress -> Play shown, Continue/Restart hidden.
-    expect(dom.playButton.classList.contains('hidden')).toBe(false);
-    expect(dom.continueButton.classList.contains('hidden')).toBe(true);
+    expect(dom.playBtn.classList.contains('hidden')).toBe(false);
+    expect(dom.continueBtn.classList.contains('hidden')).toBe(true);
   });
 
   test('startGame resets state, clears saved progress, and starts level 1', () => {
@@ -307,7 +320,7 @@ describe('gameController flow', () => {
 
   describe('focus moves to the new screen', () => {
     beforeEach(() => {
-      document.body.append(dom.heading, dom.continueButton, dom.levelDisplay);
+      document.body.append(dom.heading, dom.continueBtn, dom.levelDisplay);
       document.body.focus();
     });
     afterEach(() => {
@@ -354,7 +367,7 @@ describe('gameController flow', () => {
     test('showMenu focuses Continue when it is showing', () => {
       storageMock.loadGameProgress.mockReturnValue({ level: 2, lives: 3 });
       showMenu();
-      expect(document.activeElement).toBe(dom.continueButton);
+      expect(document.activeElement).toBe(dom.continueBtn);
     });
 
     test('showMenu with moveFocus false leaves focus where it was', () => {
@@ -650,6 +663,8 @@ describe('gameController flow', () => {
     keepBtn.id = 'keepGoingKeepBtn';
     modal.appendChild(keepBtn);
     document.body.appendChild(modal);
+    dom.keepGoingModal = modal;
+    dom.keepGoingKeepBtn = keepBtn;
     // A level screen in the document, so a focus change would be visible.
     document.body.appendChild(dom.levelDisplay);
     try {
@@ -1007,7 +1022,7 @@ describe('gameController flow', () => {
       storageMock.loadGameProgress.mockReturnValue({ level: 1 });
       handleSavedGameChangedElsewhere();
       expect(dom.otherTabModal.classList.contains('hidden')).toBe(true);
-      expect(dom.continueButton.classList.contains('hidden')).toBe(false);
+      expect(dom.continueBtn.classList.contains('hidden')).toBe(false);
       storageMock.loadGameProgress.mockReturnValue(null);
     });
 
@@ -1098,8 +1113,7 @@ describe('gameController flow', () => {
     });
 
     test('announces the same message it displays', () => {
-      const announcer = document.createElement('div');
-      announcer.id = 'sr-announcer';
+      const announcer = dom.srAnnouncer
       document.body.appendChild(announcer);
       jest.useFakeTimers();
       try {
@@ -1653,7 +1667,7 @@ describe('gameController flow', () => {
     expect(document.querySelector('.tutorial-overlay')).toBeNull();
     expect(storageMock.clearGameProgress).not.toHaveBeenCalled();
     expect(timerMock.startTimer).not.toHaveBeenCalled();
-    expect(dom.continueButton.classList.contains('hidden')).toBe(false);
+    expect(dom.continueBtn.classList.contains('hidden')).toBe(false);
   });
 });
 

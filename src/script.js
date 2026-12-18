@@ -40,13 +40,13 @@ import { KEEP_GOING_MOVES } from './constants.js';
 
 function bindEvents() {
   // Play Game button event
-  if (dom.playButton) {
-    dom.playButton.addEventListener('click', startGame);
+  if (dom.playBtn) {
+    dom.playBtn.addEventListener('click', startGame);
   }
 
   // Zen mode button event
-  if (dom.zenButton) {
-    dom.zenButton.addEventListener('click', startZenMode);
+  if (dom.zenBtn) {
+    dom.zenBtn.addEventListener('click', startZenMode);
   }
 
   // End session (Zen) shows the session summary; from there the player can
@@ -62,8 +62,8 @@ function bindEvents() {
   }
 
   // Continue Game button event
-  if (dom.continueButton) {
-    dom.continueButton.addEventListener('click', continueGame);
+  if (dom.continueBtn) {
+    dom.continueBtn.addEventListener('click', continueGame);
   }
 
   // Home button event (during gameplay)
@@ -71,11 +71,11 @@ function bindEvents() {
     dom.homeBtn.addEventListener('click', () => {
       // Only show confirm modal if in game (board is visible)
       if (!dom.gameBoardContainer.classList.contains('hidden')) {
-        const modal = document.getElementById('confirmHomeModal');
-        modal.classList.remove('hidden');
+        const confirmHomeModal = dom.confirmHomeModal;
+        confirmHomeModal.classList.remove('hidden');
         const saveWorks = canSave();
         const inZenMode = gameState.mode === 'zen';
-        const confirmHomeText = document.getElementById('confirmHomeText');
+        const confirmHomeText = dom.confirmHomeText;
         if (confirmHomeText) {
           confirmHomeText.textContent = inZenMode
             ? 'Zen mode is not saved, so this session will end.'
@@ -83,21 +83,22 @@ function bindEvents() {
               ? "We'll save your progress so you can carry on later."
               : "Your browser is blocking storage, so your progress won't be saved.";
         }
-        const confirmHomeButton = document.getElementById('confirmHomeBtn');
-        if (confirmHomeButton) {
-          confirmHomeButton.textContent = !inZenMode && saveWorks ? 'Save and go home' : 'Go home';
+
+        const confirmHomeBtn = dom.confirmHomeBtn;
+        if (confirmHomeBtn) {
+          confirmHomeBtn.textContent = !inZenMode && saveWorks ? 'Save and go home' : 'Go home';
         }
 
         const wasRunning = pauseTimerForModal(gameState);
-        const closeBtn = document.getElementById('closeConfirmHomeModal');
-        if (closeBtn) {closeBtn.focus();}
+        const closeConfirmHomeModal = dom.closeConfirmHomeModal;
+        if (closeConfirmHomeModal) { closeConfirmHomeModal.focus(); }
 
         function cleanup() {
-          modal.classList.add('hidden');
-          confirmBtn.removeEventListener('click', handleConfirm);
-          cancelBtn.removeEventListener('click', handleCancel);
-          closeBtn.removeEventListener('click', handleClose);
-          closeBtn.removeEventListener('keydown', handleCloseKey);
+          confirmHomeModal.classList.add('hidden');
+          confirmHomeBtn.removeEventListener('click', handleConfirm);
+          cancelHomeBtn.removeEventListener('click', handleCancel);
+          closeConfirmHomeModal.removeEventListener('click', handleClose);
+          closeConfirmHomeModal.removeEventListener('keydown', handleCloseKey);
         }
 
         function handleConfirm() {
@@ -118,12 +119,11 @@ function bindEvents() {
           }
         }
 
-        const confirmBtn = document.getElementById('confirmHomeBtn');
-        const cancelBtn = document.getElementById('cancelHomeBtn');
-        confirmBtn.addEventListener('click', handleConfirm);
-        cancelBtn.addEventListener('click', handleCancel);
-        closeBtn.addEventListener('click', handleClose);
-        closeBtn.addEventListener('keydown', handleCloseKey);
+        const cancelHomeBtn = dom.cancelHomeBtn;
+        confirmHomeBtn.addEventListener('click', handleConfirm);
+        cancelHomeBtn.addEventListener('click', handleCancel);
+        closeConfirmHomeModal.addEventListener('click', handleClose);
+        closeConfirmHomeModal.addEventListener('keydown', handleCloseKey);
       } else {
         goHome();
       }
@@ -131,23 +131,24 @@ function bindEvents() {
   }
 
   // Restarting from the menu clears the save, so ask first.
-  const restartGameDialog = document.getElementById('confirmRestartGameDialog');
-  const keepProgressBtn = document.getElementById('keepProgressBtn');
-  const startAgainBtn = document.getElementById('startAgainBtn');
-  if (dom.restartGameBtn && restartGameDialog && keepProgressBtn && startAgainBtn) {
-    dom.restartGameBtn.addEventListener('click', () => {
-      if (restartGameDialog.open) {return;}
-      restartGameDialog.returnValue = '';
-      restartGameDialog.showModal();
+  const confirmRestartGameDialog = dom.confirmRestartGameDialog
+  const keepProgressBtn = dom.keepProgressBtn;
+  const startAgainBtn = dom.startAgainBtn;
+  const restartGameBtn = dom.restartGameBtn;
+  if (restartGameBtn && confirmRestartGameDialog && keepProgressBtn && startAgainBtn) {
+    restartGameBtn.addEventListener('click', () => {
+      if (confirmRestartGameDialog.open) { return; }
+      confirmRestartGameDialog.returnValue = '';
+      confirmRestartGameDialog.showModal();
       keepProgressBtn.focus();
     });
-    keepProgressBtn.addEventListener('click', () => restartGameDialog.close());
-    startAgainBtn.addEventListener('click', () => restartGameDialog.close('restart'));
-    restartGameDialog.addEventListener('close', () => {
-      if (restartGameDialog.returnValue === 'restart') {
+    keepProgressBtn.addEventListener('click', () => confirmRestartGameDialog.close());
+    startAgainBtn.addEventListener('click', () => confirmRestartGameDialog.close('restart'));
+    confirmRestartGameDialog.addEventListener('close', () => {
+      if (confirmRestartGameDialog.returnValue === 'restart') {
         startGame();
       } else {
-        dom.restartGameBtn.focus();
+        restartGameBtn.focus();
       }
     });
   }
@@ -221,7 +222,7 @@ function bindEvents() {
   }
   if (dom.leaderboardModal) {
     dom.leaderboardModal.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {hideLeaderboard();}
+      if (event.key === 'Escape') { hideLeaderboard(); }
     });
   }
 
@@ -275,7 +276,7 @@ function bindEvents() {
       autoSaveProgress();
 
       const wasRunning = gameState.modalWasRunning;
-      hideElement(document.getElementById('keepGoingModal'));
+      hideElement(dom.keepGoingModal);
       gameState.modalWasRunning = false;
       resumeTimerAfterModal(gameState, wasRunning, restartTimerForLevel);
       announce(`${KEEP_GOING_MOVES} moves added. Keep playing.`);
@@ -289,15 +290,12 @@ function bindEvents() {
 
       const wasRunning = gameState.modalWasRunning;
       gameState.modalWasRunning = false;
-      const restartLevelModal = document.getElementById('restartLevelModal');
-      const confirmRestartBtn = document.getElementById('confirmRestartBtn');
-      const confirmNextLevelBtn = document.getElementById('confirmNextLevelBtn');
       const { handleLevelLose } = await import('./levelOutcomes.js');
 
-      if (gameState.levelComplete) {return;}
+      if (gameState.levelComplete) { return; }
 
-      handleLevelLose(restartLevelModal, confirmRestartBtn, confirmNextLevelBtn);
-      hideElement(document.getElementById('keepGoingModal'));
+      handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn);
+      hideElement(dom.keepGoingModal);
       resumeTimerAfterModal(gameState, wasRunning, restartTimerForLevel);
     });
   }
@@ -326,10 +324,9 @@ function init() {
 
   // Timer setting (separate from the saved game)
   setTimerMode(getTimerMode());
-  const timerSelect = document.getElementById('timerModeSelect');
-  if (timerSelect) {
-    timerSelect.value = gameState.timerMode;
-    timerSelect.addEventListener('change', () => setTimerMode(timerSelect.value));
+  if (dom.timerModeSelect) {
+    dom.timerModeSelect.value = gameState.timerMode;
+    dom.timerModeSelect.addEventListener('change', () => setTimerMode(dom.timerModeSelect.value));
   }
 
   showMenu({ moveFocus: false });
@@ -361,7 +358,7 @@ function init() {
             { ...savedProgress, timer: gameState.timer },
             savedProgress.boardState || []
           );
-          if (!saved) {reportSaveFailureOnce();}
+          if (!saved) { reportSaveFailureOnce(); }
         }
         return;
       }
@@ -371,10 +368,10 @@ function init() {
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      if (levelInProgress() && pauseTimer(gameState)) {pausedByVisibility = true;}
+      if (levelInProgress() && pauseTimer(gameState)) { pausedByVisibility = true; }
       saveActiveLevel();
     } else {
-      if (pausedByVisibility && levelInProgress()) {resumeTimer(gameState);}
+      if (pausedByVisibility && levelInProgress()) { resumeTimer(gameState); }
       pausedByVisibility = false;
     }
   });

@@ -1,5 +1,61 @@
 // levelOutcomes.test.js - Unit tests for levelOutcomes.js
 // Add your tests here
+jest.mock('../src/domElements.js', () => new Proxy({}, {
+  get(_target, property) {
+    const ids = {
+      confirmNextLevelBtn: 'confirmNextLevelBtn',
+      congratsFinalScore: 'congratsFinalScore',
+      congratsLeaderboardRank: 'congratsLeaderboardRank',
+      congratsModal: 'congratsModal',
+      congratsNewBest: 'congratsNewBest',
+      gameOverFinalScore: 'gameOverFinalScore',
+      gameOverLeaderboardRank: 'gameOverLeaderboardRank',
+      gameOverLevel: 'gameOverLevel',
+      gameOverModal: 'gameOverModal',
+      gameOverNewBest: 'gameOverNewBest',
+      levelScore: 'levelScore',
+      livesDisplay: 'livesDisplay',
+      nextLevelModal: 'nextLevelModal',
+      nextLevelTitle: 'nextLevelTitle',
+      scoreDisplay: 'scoreDisplay',
+      totalScoreDisplay: 'totalScoreDisplay',
+      saveFailedNotice: 'saveFailedNotice',
+      srAnnouncer: 'sr-announcer'
+    };
+    return ids[property] ? globalThis.document.getElementById(ids[property]) : undefined;
+  }
+}));
+
+jest.mock('../src/saveFailureNotice.js', () => {
+  let saveFailureShown = false;
+  const storage = jest.requireActual('../src/storage.js');
+  const showNotice = (message) => {
+    const notice = globalThis.document.getElementById('saveFailedNotice');
+    if (notice) {
+      notice.textContent = message;
+      notice.classList.remove('hidden');
+    }
+  };
+  const reportSaveFailureOnce = () => {
+    if (saveFailureShown) { return; }
+    saveFailureShown = true;
+    showNotice("Couldn't save your progress. Your browser may be blocking storage.");
+  };
+  return {
+    showNotice,
+    reportSaveFailureOnce,
+    clearProgressOrReport: () => {
+      if (storage.loadGameProgress() === null) { return true; }
+      if (storage.clearGameProgress()) { return true; }
+      reportSaveFailureOnce();
+      return false;
+    },
+    resetSaveFailureNotice: () => {
+      saveFailureShown = false;
+    }
+  };
+});
+
 import { gameState, resetGameState } from '../src/gameState.js';
 import { handleLevelWin, handleLevelLose, resetBestScoreAtStart, restoreBestScoreAtStart, resetFinishedGameRecorded } from '../src/levelOutcomes.js';
 import { LEVELS } from '../src/levels.js';

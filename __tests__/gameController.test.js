@@ -69,10 +69,10 @@ describe('gameController', () => {
     dom.restartLevelModal = mockEl();
     dom.highScoreDisplay = { ...mockEl(), textContent: '' };
     dom.highestLevelDisplay = { ...mockEl(), textContent: '' };
-    dom.continueButton = mockEl();
+    dom.continueBtn = mockEl();
     dom.continueDetail = { ...mockEl(), textContent: '' };
     dom.restartGameBtn = mockEl();
-    dom.playButton = mockEl();
+    dom.playBtn = mockEl();
     dom.homeBtn = mockEl();
     // Always mock gameOverModal for showGameOver
     dom.gameOverModal = mockEl();

@@ -12,9 +12,8 @@ let saveFailureTimeout = null;
 
 export function showNotice(message) {
   announce(message);
-  // domElements reads the element once at import time, which is null in
-  // tests that build the DOM later; fall back to a live lookup then.
-  const notice = dom.saveFailedNotice || document.getElementById('saveFailedNotice');
+
+  const notice = dom.saveFailedNotice;
   if (notice) {
     notice.textContent = message;
     showElement(notice);
@@ -24,7 +23,7 @@ export function showNotice(message) {
 }
 
 export function reportSaveFailureOnce() {
-  if (saveFailureShown) {return;}
+  if (saveFailureShown) { return; }
   saveFailureShown = true;
   showNotice("Couldn't save your progress. Your browser may be blocking storage.");
 }
@@ -33,8 +32,8 @@ export function reportSaveFailureOnce() {
 // when the write failed; only the second is a failed save. Returns false only
 // when a save was there and could not be cleared.
 export function clearProgressOrReport() {
-  if (loadGameProgress() === null) {return true;}
-  if (clearGameProgress()) {return true;}
+  if (loadGameProgress() === null) { return true; }
+  if (clearGameProgress()) { return true; }
   reportSaveFailureOnce();
   return false;
 }

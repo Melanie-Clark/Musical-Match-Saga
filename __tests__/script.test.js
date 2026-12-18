@@ -8,10 +8,11 @@
 
 import fs from 'fs';
 import path from 'path';
-import { canSave } from '../src/storage.js';
-import { gameState } from '../src/gameState.js';
-import * as timer from '../src/timer.js';
 import { KEEP_GOING_MOVES } from '../src/constants.js';
+
+let canSave;
+let gameState;
+let timer;
 
 jest.mock('../src/storage.js', () => ({
   ...jest.requireActual('../src/storage.js'),
@@ -102,7 +103,11 @@ describe('script.js entry point', () => {
   const initCalls = {};
 
   beforeAll(async () => {
+    jest.resetModules();
     loadRealPage();
+    ({ canSave } = await import('../src/storage.js'));
+    ({ gameState } = await import('../src/gameState.js'));
+    timer = await import('../src/timer.js');
 
     // jsdom renders <dialog>, but does not implement its open/close methods.
     const dialog = byId('confirmRestartGameDialog');

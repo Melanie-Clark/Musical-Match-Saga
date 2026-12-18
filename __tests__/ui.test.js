@@ -268,3 +268,15 @@ describe('UI functions', () => {
     expect(best.textContent).toBe('Best Score: 113,580');
   });
 });
+jest.mock('../src/domElements.js', () => new Proxy({}, {
+  get(_target, property) {
+    const ids = {
+      gameBoardContainer: 'game-board-container',
+      scoreMovesWrapper: 'score-moves-wrapper',
+      levelDisplay: 'levelDisplay',
+      totalScoreDisplay: 'totalScoreDisplay'
+    };
+    return ids[property] ? globalThis.document.getElementById(ids[property]) : undefined;
+  }
+}));
+

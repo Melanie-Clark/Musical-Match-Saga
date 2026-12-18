@@ -1,4 +1,16 @@
-import { showElement, hideElement, announce, formatScore, prefersReducedMotion } from '../src/utils.js';
+let showElement;
+let hideElement;
+let announce;
+let formatScore;
+let prefersReducedMotion;
+let srAnnouncer;
+
+beforeAll(async () => {
+  jest.resetModules();
+  document.body.innerHTML = '<div id="sr-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>';
+  ({ srAnnouncer } = await import('../src/domElements.js'));
+  ({ showElement, hideElement, announce, formatScore, prefersReducedMotion } = await import('../src/utils.js'));
+});
 
 describe('utils', () => {
   test('showElement removes hidden class', () => {
@@ -27,9 +39,8 @@ describe('announce', () => {
   let announcer;
 
   beforeEach(() => {
-    announcer = document.createElement('div');
-    announcer.id = 'sr-announcer';
-    document.body.appendChild(announcer);
+    document.body.appendChild(srAnnouncer);
+    announcer = srAnnouncer;
   });
 
   afterEach(() => {

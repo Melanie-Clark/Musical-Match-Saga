@@ -355,3 +355,12 @@ describe('match clear, drop, and chain animations', () => {
         expect(gameState.score).toBe(10);
     });
 });
+jest.mock('../src/domElements.js', () => new Proxy({}, {
+    get(_target, property) {
+        if (property === 'objectiveCounters') {
+            return globalThis.document.getElementById('objective-counters');
+        }
+        return undefined;
+    }
+}));
+

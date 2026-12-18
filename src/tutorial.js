@@ -1,13 +1,14 @@
 // tutorial.js - Guided tutorial for first-time players
 
 import { announce } from './utils.js';
-import * as dom from './domElements.js';
 import { setTileData } from './board.js';
 import { TIMER_MODES, DEFAULT_TIMER_MODE } from './constants.js';
 import { gameState } from './gameState.js';
 import { getLevelConfig } from './levels.js';
 import { hasTutorialCompleted, markTutorialCompleted, resetTutorialStatus } from './storage.js';
-import { tutorialStyles } from './domElements.js';
+import {
+  gameBoard
+} from './domElements.js';
 
 /**
  * Check if the tutorial has been completed.
@@ -117,7 +118,7 @@ function buildTutorialSteps(options = {}) {
 }
 
 function insertTutorialStyles() {
-  if (tutorialStyles) { return; }
+  if (document.querySelector('style#tutorial-styles')) { return; }
 
   const style = document.createElement('style');
   style.id = 'tutorial-styles';
@@ -217,7 +218,7 @@ function insertTutorialStyles() {
 }
 
 function removeTutorialStyles() {
-  if (tutorialStyles) { tutorialStyles.remove(); }
+  document.querySelector('style#tutorial-styles')?.remove();
 }
 
 function highlightElement(selector, className = 'tutorial-highlight') {
@@ -592,7 +593,7 @@ export function setupTutorialBoard() {
   ];
 
   // Ensure gameBoard exists and has the right structure
-  const board = dom.gameBoard || gameBoard || gameBoard;
+  const board = gameBoard;
   if (!board) { return; }
 
   // Clear existing board content

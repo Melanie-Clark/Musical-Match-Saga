@@ -43,6 +43,22 @@ jest.mock('../src/levelOutcomes.js', () => ({
   handleLevelLose: jest.fn(),
 }));
 
+jest.mock('../src/domElements.js', () => {
+  const actual = jest.requireActual('../src/domElements.js');
+  const modal = globalThis.document.createElement('div');
+  modal.id = 'keepGoingModal';
+  modal.className = 'modal hidden';
+  const keepBtn = globalThis.document.createElement('button');
+  keepBtn.id = 'keepGoingKeepBtn';
+  const endBtn = globalThis.document.createElement('button');
+  endBtn.id = 'keepGoingEndBtn';
+  const description = globalThis.document.createElement('p');
+  description.id = 'keepGoingDescription';
+  modal.append(keepBtn, endBtn, description);
+  globalThis.document.body.appendChild(modal);
+  return { ...actual, keepGoingModal: modal, keepGoingKeepBtn: keepBtn, keepGoingEndBtn: endBtn, keepGoingDescription: description };
+});
+
 import * as boardMock from '../src/board.js';
 import * as levelsMock from '../src/levels.js';
 import { wireUpCellEvents } from '../src/events.js';
@@ -52,6 +68,7 @@ import { trySwap, setBoardControllerDeps } from '../src/boardController.js';
 import { gameState, invalidateGameSession, setSelectedCell } from '../src/gameState.js';
 import { startTimer, stopTimer } from '../src/timer.js';
 import { saveGameProgress, STORAGE_KEY } from '../src/storage.js';
+import { keepGoingModal, keepGoingKeepBtn, keepGoingDescription } from '../src/domElements.js';
 
 const LEVEL_CONFIG = {
   objectives: [{ symbol: '🎻', label: 'violin', count: 5 }],
@@ -98,6 +115,7 @@ describe('trySwap', () => {
       level: 1,
       score: 0,
       totalScore: 0,
+      keepGoingUsed: false,
     });
     gameState.objectivesLeft = {};
   });
@@ -401,7 +419,8 @@ describe('trySwap', () => {
       expect(levelOutcomesMock.handleLevelWin).not.toHaveBeenCalled();
       expect(levelOutcomesMock.handleLevelLose).not.toHaveBeenCalled();
       // The Keep Going offer is a levels-only escape from running out of moves.
-      expect(document.getElementById('keepGoingModal')?.classList.contains('hidden') ?? true).toBe(true);
+      const keepGoingModal = document.getElementById('keepGoingModal');
+      expect(keepGoingModal?.classList.contains('hidden') ?? true).toBe(true);
     });
 
     test('going home mid-resolution aborts the zen swap: no score, save, or win is applied', async () => {
@@ -616,27 +635,17 @@ describe('trySwap', () => {
   });
 
   describe('keep-going offer (one-time extra moves)', () => {
-    const modalHTML = `
-      <div id="keepGoingModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="keepGoingTitle" aria-describedby="keepGoingDescription">
-        <div class="modal-content" style="text-align:center;">
-          <h2 id="keepGoingTitle">Keep Going?</h2>
-          <p id="keepGoingDescription">You've run out of moves. Keep going with +5 moves or end the level?</p>
-          <div class="modal-actions">
-            <button id="keepGoingKeepBtn">Keep Going (+5 moves)</button>
-            <button id="keepGoingEndBtn">End the Level</button>
-          </div>
-        </div>
-      </div>
-    `;
-
     beforeEach(() => {
-      document.body.insertAdjacentHTML('afterbegin', modalHTML);
+      document.querySelectorAll('#keepGoingModal').forEach(modal => modal.remove());
+      document.body.appendChild(keepGoingModal);
+      keepGoingModal.classList.add('hidden');
+      keepGoingDescription.textContent = '';
+      keepGoingKeepBtn.textContent = 'Keep Going (+5 moves)';
       localStorage.removeItem(STORAGE_KEY);
     });
 
     afterEach(() => {
-      const modal = document.getElementById('keepGoingModal');
-      if (modal) {modal.remove();}
+      keepGoingModal.classList.add('hidden');
       localStorage.removeItem(STORAGE_KEY);
     });
 

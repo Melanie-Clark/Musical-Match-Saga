@@ -1,6 +1,16 @@
 // Tests for achievements (issue #83): one test per achievement, each
 // unlocking only once, plus storage and screen rendering.
 
+jest.mock('../src/domElements.js', () => new Proxy({}, {
+  get(_target, property) {
+    const ids = {
+      achievementsList: 'achievementsList',
+      achievementToasts: 'achievementToasts'
+    };
+    return ids[property] ? globalThis.document.getElementById(ids[property]) : undefined;
+  }
+}));
+
 import {
   ACHIEVEMENTS,
   recordSwap,

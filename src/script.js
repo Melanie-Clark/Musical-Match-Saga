@@ -1,4 +1,3 @@
-
 // script.js - Application initialization and event binding
 
 import { setBoardControllerDeps } from './boardController.js';
@@ -193,7 +192,6 @@ function bindEvents() {
     const tutorialLink = dom.playTutorialLink;
     if (tutorialLink) {
       tutorialLink.addEventListener('click', (e) => {
-        e.preventDefault();
         hideElement(dom.howToPlayModal);
         replayTutorial();
       });

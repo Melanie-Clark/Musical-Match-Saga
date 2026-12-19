@@ -89,6 +89,10 @@ describe('trySwap', () => {
     boardMock.findMatches.mockReset();
     boardMock.hasPossibleMoves.mockReturnValue(true);
     levelsMock.getLevelConfig.mockReturnValue(LEVEL_CONFIG);
+    // Tests can replace document.body, detaching the imported modal; hide both
+    // it and any replacement so a Keep Going offer cannot leak between tests.
+    keepGoingModal?.classList.add('hidden');
+    document.querySelectorAll('#keepGoingModal').forEach(modal => modal.classList.add('hidden'));
 
     gameBoard = document.createElement('div');
     sourceCell = makeCell('🎵');

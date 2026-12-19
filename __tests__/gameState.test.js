@@ -10,6 +10,7 @@ describe('gameState', () => {
     gameState.matchCount = 0;
     gameState.longestCombo = 0;
     gameState.timerMode = 'normal';
+    gameState.bestTimerMode = 'normal';
     delete gameState.redLeft;
     delete gameState.blueLeft;
     delete gameState.greenLeft;

@@ -5,7 +5,7 @@ import { getHighScore, saveHighScore, saveHighestLevel, saveLevelStart, addLeade
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import { reportSaveFailureOnce, clearProgressOrReport } from './saveFailureNotice.js';
 import { stopTimer } from './timer.js';
-import { MOVE_BONUS, TIME_BONUS } from './constants.js';
+import { MOVE_BONUS, TIME_BONUS, TIMER_MODES, TIMER_MODE_GENEROSITY } from './constants.js';
 import { updateLivesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
 import { recordLevelWin, evaluateAchievements } from './achievements.js';
 import {
@@ -80,11 +80,18 @@ function ordinal(rank) {
 function recordFinishedGame(score, level) {
     if (finishedGameRecorded) { return null; }
     finishedGameRecorded = true;
+    // Record the most generous setting used during the run, not just the one
+    // selected for its final level. The best setting should already include
+    // the current one; comparing both keeps the entry correct if it does not.
+    const timerMode = TIMER_MODES[gameState.bestTimerMode]
+        && TIMER_MODE_GENEROSITY[gameState.timerMode] > TIMER_MODE_GENEROSITY[gameState.bestTimerMode]
+        ? gameState.timerMode
+        : (TIMER_MODES[gameState.bestTimerMode] ? gameState.bestTimerMode : gameState.timerMode);
     const { rank, saved } = addLeaderboardEntry({
         score,
         level,
         date: Date.now(),
-        timerMode: gameState.timerMode
+        timerMode
     });
     if (!saved) { reportSaveFailureOnce(); }
     return rank;
@@ -154,11 +161,14 @@ function launchWinCelebration(isFinalLevel) {
 // Adds points for moves and seconds left to the score and total score, and updates the display.
 function applyWinBonus() {
     const movesLeft = Math.max(0, Number(gameState.movesLeft) || 0);
-    // No time bonus when the timer is off
+    // No time bonus when the timer is off. Otherwise divide by the mode's
+    // factor so the same share of time left earns the same bonus on Normal
+    // and Extra time.
     const timerOff = gameState.timerMode === 'off';
-    const timeLeft = timerOff ? 0 : Math.max(0, Number(gameState.timer) || 0);
+    const timerFactor = (TIMER_MODES[gameState.timerMode] || TIMER_MODES.normal).factor;
+    const secondsLeft = timerOff ? 0 : Math.max(0, Number(gameState.timer) || 0);
     const moveBonus = movesLeft * MOVE_BONUS;
-    const timeBonus = timeLeft * TIME_BONUS;
+    const timeBonus = timerOff ? 0 : (secondsLeft / timerFactor) * TIME_BONUS;
     const total = moveBonus + timeBonus;
     gameState.score += total;
     gameState.totalScore += total;

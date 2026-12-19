@@ -2,13 +2,11 @@
 
 import { announce } from './utils.js';
 import { setTileData } from './board.js';
-import { TIMER_MODES, DEFAULT_TIMER_MODE } from './constants.js';
+import { INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE } from './constants.js';
 import { gameState } from './gameState.js';
 import { getLevelConfig } from './levels.js';
 import { hasTutorialCompleted, markTutorialCompleted, resetTutorialStatus } from './storage.js';
-import {
-  gameBoard
-} from './domElements.js';
+import { gameBoard } from './domElements.js';
 
 /**
  * Check if the tutorial has been completed.
@@ -80,7 +78,7 @@ function buildTutorialSteps(options = {}) {
         'Watch both: running out of moves or time ends the level!',
       highlight: 'moves-timer',
       announcement: 'Watch the moves and timer',
-      keyBindings: ['Tab to move between controls, Esc to close'],
+      keyBindings: ['Tab to reach Swap Highlighted Tiles, then press Enter or Space to activate it']
     };
 
   return [
@@ -109,7 +107,8 @@ function buildTutorialSteps(options = {}) {
       id: 'lives',
       title: 'Lives',
       description:
-        'You start with 5 lives. Losing all lives ends the level. Make matches wisely!',
+        `You start with ${INITIAL_LIVES} lives. A life is lost every time you don't complete a level. ` +
+        `When you run out of lives, the game ends!`,
       highlight: 'lives',
       announcement: 'Watch your lives counter',
       keyBindings: ['Tab to move between controls, Esc to close'],
@@ -327,7 +326,7 @@ function showTutorialStep(stepIndex, onComplete, steps) {
     .join(' ');
 
   const actionHtml = step.highlight === 'swap'
-    ? '<button type="button" class="tutorial-step-action" aria-label="Perform highlighted swap">Swap Highlighted Tiles</button>'
+    ? '<button type="button" class="tutorial-step-action">Swap Highlighted Tiles</button>'
     : '';
 
   stepContent.innerHTML = `
@@ -335,7 +334,7 @@ function showTutorialStep(stepIndex, onComplete, steps) {
     <p id="tutorial-step-desc-${stepIndex}" class="tutorial-step-desc">${step.description}</p>
     <p class="tutorial-step-keys">Keyboard: ${keysHtml}</p>
     ${actionHtml}
-    <button type="button" class="tutorial-step-skip" aria-label="Skip this step">Skip</button>
+    <button type="button" class="tutorial-step-skip">Skip</button>
   `;
 
   overlay.appendChild(stepContent);

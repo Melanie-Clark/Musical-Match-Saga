@@ -191,7 +191,7 @@ function bindEvents() {
   if (dom.howToPlayModal) {
     const tutorialLink = dom.playTutorialLink;
     if (tutorialLink) {
-      tutorialLink.addEventListener('click', (e) => {
+      tutorialLink.addEventListener('click', () => {
         hideElement(dom.howToPlayModal);
         replayTutorial();
       });

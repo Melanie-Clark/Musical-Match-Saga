@@ -19,6 +19,10 @@ export const gameState = {
   timerPaused: false,
   modalTimerPaused: false,
   timerMode: 'normal',
+  // The most generous timer setting used so far this game (No timer >
+  // Extra time > Normal), so the finished game's leaderboard entry is not
+  // just the last setting the player chose. Reset per game by resetGame().
+  bestTimerMode: 'normal',
   lives: INITIAL_LIVES,
   objectivesLeft: {},
   draggedCell: null,

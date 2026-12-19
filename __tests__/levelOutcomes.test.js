@@ -78,6 +78,7 @@ describe('levelOutcomes', () => {
     gameState.movesLeft = 0;
     gameState.timer = 0;
     gameState.timerMode = 'normal';
+    gameState.bestTimerMode = 'normal';
     resetBestScoreAtStart();
     resetFinishedGameRecorded();
     document.body.innerHTML = '';
@@ -143,6 +144,7 @@ describe('levelOutcomes', () => {
     Object.keys(TIMER_MODES).map(timerMode => [level, timerMode])
   ))('winning level %i saves the next level immediately with timer mode %s', (level, timerMode) => {
     gameState.timerMode = timerMode;
+    gameState.bestTimerMode = timerMode;
     resetGameState(LEVELS[level - 1]);
     Object.assign(gameState, {
       level, lives: 2, score: 100, totalScore: 300, movesLeft: 4, timer: 23
@@ -156,7 +158,9 @@ describe('levelOutcomes', () => {
 
     handleLevelWin();
 
-    const bonus = 4 * MOVE_BONUS + (timerMode === 'off' ? 0 : 23 * TIME_BONUS);
+    const bonus = 4 * MOVE_BONUS + (timerMode === 'off'
+      ? 0
+      : (23 / TIMER_MODES[timerMode].factor) * TIME_BONUS);
     const nextConfig = LEVELS[level];
     const progress = loadGameProgress();
     expect(progress).toEqual({
@@ -167,6 +171,8 @@ describe('levelOutcomes', () => {
       totalScore: 300 + bonus,
       movesLeft: nextConfig.moves,
       timer: nextConfig.timer * TIMER_MODES[timerMode].factor,
+      timerMode,
+      bestTimerMode: timerMode,
       boardState: [],
       objectivesLeft: Object.fromEntries(nextConfig.objectives.map(({ label, count }) => [label, count])),
       keepGoingUsed: false,
@@ -188,6 +194,7 @@ describe('levelOutcomes', () => {
     Object.keys(TIMER_MODES).map(timerMode => [level, timerMode])
   ))('losing level %i saves a fresh attempt with fewer lives in timer mode %s', (level, timerMode) => {
     gameState.timerMode = timerMode;
+    gameState.bestTimerMode = timerMode;
     resetGameState(LEVELS[level - 1]);
     Object.assign(gameState, { level, lives: 3, score: 100, totalScore: 300, movesLeft: 0, timer: 0 });
     const oldBoard = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(SYMBOLS[0]));
@@ -203,6 +210,8 @@ describe('levelOutcomes', () => {
       level, lives: 2, score: 0, totalScore: 200,
       movesLeft: config.moves,
       timer: config.timer * TIMER_MODES[timerMode].factor,
+      timerMode,
+      bestTimerMode: timerMode,
       boardState: [],
       objectivesLeft: Object.fromEntries(config.objectives.map(({ label, count }) => [label, count])),
       keepGoingUsed: false,
@@ -289,6 +298,34 @@ describe('levelOutcomes', () => {
     expect(levelScore.classList.contains('hidden')).toBe(false);
     expect(document.body.textContent).not.toContain('Moves left');
     expect(document.body.textContent).not.toContain('Time left');
+  });
+
+  test('the same share of time left earns the same bonus on Normal and Extra time', () => {
+    document.body.innerHTML = '<div id="nextLevelModal" class="hidden"></div><p id="levelScore" class="hidden"></p>';
+    const finish = (timerMode, timer) => {
+      Object.assign(gameState, {
+        timerMode,
+        bestTimerMode: timerMode,
+        level: 1,
+        lives: 3,
+        levelComplete: false,
+        timerActive: true,
+        movesLeft: 4,
+        timer,
+        score: 100,
+        totalScore: 300,
+      });
+      handleLevelWin();
+      return gameState.score - 100;
+    };
+
+    // Half of a 46-second Extra time level is 23 seconds, exactly the same
+    // share as 23 seconds of a 46-second Normal level's clock would be.
+    const normalBonus = finish('normal', 23);
+    const extraBonus = finish('extra', 46);
+
+    expect(normalBonus).toBe(4 * MOVE_BONUS + 23 * TIME_BONUS);
+    expect(extraBonus).toBe(normalBonus);
   });
 
   test('handleLevelWin gives no time bonus when the timer is off', () => {
@@ -1048,6 +1085,7 @@ describe('levelOutcomes', () => {
       gameState.score = 40;
       gameState.totalScore = 1240;
       gameState.timerMode = 'extra';
+      gameState.bestTimerMode = 'extra';
       const before = Date.now();
 
       handleLevelLose(null, null, null);
@@ -1069,6 +1107,7 @@ describe('levelOutcomes', () => {
       gameState.level = LEVELS.length;
       gameState.totalScore = 5400;
       gameState.timerMode = 'off';
+      gameState.bestTimerMode = 'off';
 
       handleLevelWin();
 
@@ -1163,6 +1202,22 @@ describe('levelOutcomes', () => {
       expect(getLeaderboard()).toHaveLength(10);
       expect(getLeaderboard().some((e) => e.score === 100)).toBe(false);
       expect(isHidden('gameOverLeaderboardRank')).toBe(true);
+    });
+
+    test('records the most generous timer setting used during the run', () => {
+      gameState.level = 5;
+      gameState.lives = 1;
+      gameState.totalScore = 1240;
+      // The player used No timer earlier in the run, then finished on Normal.
+      gameState.timerMode = 'normal';
+      gameState.bestTimerMode = 'off';
+
+      handleLevelLose(null, null, null);
+
+      expect(getLeaderboard()[0]).toEqual(expect.objectContaining({
+        score: 1240,
+        timerMode: 'off',
+      }));
     });
 
     test('a blocked leaderboard save does not stop the game over result', () => {

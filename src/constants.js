@@ -16,6 +16,10 @@ export const TIMER_MODES = {
 };
 export const DEFAULT_TIMER_MODE = 'normal';
 
+// Generosity ranking of the timer settings, most generous last. A finished
+// game is recorded with the most generous setting used during its run.
+export const TIMER_MODE_GENEROSITY = { normal: 0, extra: 1, off: 2 };
+
 export const SYMBOL_TO_CLASS = {
   '🎻': 'cell-violin',
   '🎹': 'cell-piano',

@@ -227,6 +227,7 @@ describe('gameController flow', () => {
       timerPaused: false,
       modalTimerPaused: false,
       timerMode: 'normal',
+      bestTimerMode: 'normal',
       lives: INITIAL_LIVES,
       draggedCell: null,
       touchStartCell: null,
@@ -289,6 +290,87 @@ describe('gameController flow', () => {
     continueGame();
     expect(gameState.timer).toBe(mockLevels[0].timer);
     expect(timerMock.startTimer).toHaveBeenCalled();
+  });
+
+  test('switching Normal -> No timer -> Normal across Continues keeps the remaining clock', () => {
+    const remaining = 20;
+    gameState.timerMode = 'normal';
+    gameState.bestTimerMode = 'normal';
+
+    // Continue the saved Normal game, then switch the setting to No timer.
+    storageMock.loadGameProgress.mockReturnValueOnce({
+      ...goodSave(), timer: remaining, timerMode: 'normal', bestTimerMode: 'normal',
+    });
+    continueGame();
+    expect(gameState.timer).toBe(remaining);
+
+    setTimerMode('off');
+    timerMock.startTimer.mockClear();
+    storageMock.loadGameProgress.mockReturnValueOnce({
+      ...goodSave(), timer: remaining, timerMode: 'normal', bestTimerMode: 'normal',
+    });
+    continueGame();
+    // Continuing with No timer must not zero the remaining clock.
+    expect(gameState.timer).toBe(remaining);
+    expect(timerMock.startTimer).not.toHaveBeenCalled();
+
+    // The autosave keeps that clock and the setting it was played under.
+    let savedWhileOff;
+    storageMock.saveGameProgress.mockImplementationOnce((state) => {
+      savedWhileOff = {
+        ...goodSave(),
+        timer: state.timer,
+        timerMode: state.timerMode,
+        bestTimerMode: state.bestTimerMode,
+      };
+      return true;
+    });
+    autoSaveProgress();
+    expect(savedWhileOff).toMatchObject({
+      timer: remaining,
+      timerMode: 'off',
+      bestTimerMode: 'off',
+    });
+
+    // Switching back to Normal continues from the same clock, not a full reset.
+    setTimerMode('normal');
+    storageMock.loadGameProgress.mockReturnValueOnce(savedWhileOff);
+    continueGame();
+    expect(gameState.timer).toBe(remaining);
+    expect(timerMock.startTimer).toHaveBeenCalled();
+  });
+
+  test('continuing under a different timed setting scales the remaining clock proportionally', () => {
+    gameState.timerMode = 'extra';
+    storageMock.loadGameProgress.mockReturnValueOnce({
+      ...goodSave(), timer: 20, timerMode: 'normal', bestTimerMode: 'normal',
+    });
+    continueGame();
+    expect(gameState.timer).toBe(40);
+
+    gameState.timerMode = 'normal';
+    storageMock.loadGameProgress.mockReturnValueOnce({
+      ...goodSave(), timer: 40, timerMode: 'extra', bestTimerMode: 'extra',
+    });
+    continueGame();
+    expect(gameState.timer).toBe(20);
+  });
+
+  test('setTimerMode remembers the most generous setting used this game', () => {
+    gameState.timerMode = 'normal';
+    gameState.bestTimerMode = 'normal';
+
+    setTimerMode('extra');
+    expect(gameState.bestTimerMode).toBe('extra');
+    setTimerMode('normal');
+    expect(gameState.bestTimerMode).toBe('extra');
+    setTimerMode('off');
+    expect(gameState.bestTimerMode).toBe('off');
+    setTimerMode('normal');
+    expect(gameState.bestTimerMode).toBe('off');
+
+    resetGame();
+    expect(gameState.bestTimerMode).toBe(gameState.timerMode);
   });
 
   test('startLevel falls back to the menu when the level config is missing', () => {
@@ -538,22 +620,23 @@ describe('gameController flow', () => {
     });
 
     test.each([
-      ['starting a level', () => startLevel(1), INITIAL_LIVES],
-      ['continuing a saved game', continueFromSave, goodSave().lives],
+      ['starting a level', () => startLevel(1), INITIAL_LIVES, 0],
+      ['continuing a saved game', continueFromSave, goodSave().lives, goodSave().timer],
       ['choosing Keep this game', () => {
         startGame();
         openOtherTabWarning();
         useThisTab();
         expect(dom.otherTabModal.classList.contains('hidden')).toBe(true);
-      }, INITIAL_LIVES],
-    ])('with No timer, %s does not start a countdown', (_scenario, enterLevel, lives) => {
+      }, INITIAL_LIVES, 0],
+    ])('with No timer, %s does not start a countdown', (_scenario, enterLevel, lives, expectedTimer) => {
       setTimerMode('off');
       enterLevel();
       jest.advanceTimersByTime(mockLevels[1].timer * 1000);
 
       expect(timerMock.startTimer).not.toHaveBeenCalled();
       expect(gameState.timerInterval).toBeNull();
-      expect(gameState.timer).toBe(0);
+      // Continuing keeps the saved clock; a new level starts without one.
+      expect(gameState.timer).toBe(expectedTimer);
       expect(gameState.timerActive).toBe(true); // the player can still move
       expect(dom.timerDisplay.classList.contains('hidden')).toBe(true);
       expect(gameState.lives).toBe(lives);
@@ -575,11 +658,11 @@ describe('gameController flow', () => {
     // The Keep Going dialog reopens with the timer paused instead of
     // resuming play at 0 moves.
     expect(gameState.timerActive).toBe(false);
-    if (timerMode === 'off') {
-      expect(gameState.timer).toBe(0);
-    } else {
-      expect(gameState.timer).toBe(20);
-    }
+    // The saved Normal clock (20s) is scaled to the current setting. No timer
+    // keeps it in Normal units so switching back later does not reset it.
+    expect(gameState.timer).toBe(timerMode === 'off'
+      ? 20
+      : 20 * TIMER_MODES[timerMode].factor);
     // loadObjectives sets the config count, then saved objectives overwrite it to 1
     expect(gameState.objectivesLeft.beta).toBe(1);
     // Board is restored from saved state; generateGameBoard is not called

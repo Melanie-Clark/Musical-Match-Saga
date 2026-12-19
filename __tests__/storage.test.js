@@ -194,6 +194,8 @@ describe('storage.js', () => {
       totalScore: 640,
       movesLeft: 8,
       timer: 20,
+      timerMode: 'extra',
+      bestTimerMode: 'off',
       objectivesLeft: { violin: 2, piano: 0 }
     };
     const boardState = [['🎻', '🎹'], ['', '🥁']];
@@ -207,8 +209,23 @@ describe('storage.js', () => {
     expect(loaded.totalScore).toBe(640);
     expect(loaded.movesLeft).toBe(8);
     expect(loaded.timer).toBe(20);
+    expect(loaded.timerMode).toBe('extra');
+    expect(loaded.bestTimerMode).toBe('off');
     expect(loaded.boardState).toEqual(boardState);
     expect(loaded.objectivesLeft).toEqual({ violin: 2, piano: 0 });
+  });
+
+  test('a level start without an explicit best timer mode keeps the stored best', () => {
+    saveGameProgress({
+      level: 1, lives: 5, score: 0, totalScore: 0, movesLeft: 10, timer: 30,
+      timerMode: 'extra', bestTimerMode: 'off',
+    }, []);
+    saveLevelStart(2, 5, 100, 'normal');
+
+    expect(loadGameProgress()).toEqual(expect.objectContaining({
+      timerMode: 'normal',
+      bestTimerMode: 'off',
+    }));
   });
 
   test('saveGameProgress never saves a zen session, so level progress is untouched', () => {
@@ -250,6 +267,8 @@ describe('storage.js', () => {
     expect(loaded.totalScore).toBe(500);
     expect(loaded.keepGoingUsed).toBe(false);
     expect(loaded.bestScoreAtStart).toBe(900);
+    expect(loaded.timerMode).toBe('normal');
+    expect(loaded.bestTimerMode).toBe('normal');
     expect(loaded.boardState).toEqual([]);
   });
 

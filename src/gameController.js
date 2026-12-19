@@ -18,7 +18,7 @@ import {
   generateGameBoard,
   setTileData
 } from './board.js';
-import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE } from './constants.js';
+import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, TIMER_MODE_GENEROSITY } from './constants.js';
 import { gameState, isZenMode, invalidateGameSession, setSelectedCell, resetGameState, resetZenState } from './gameState.js';
 import { handleLevelLose, restoreBestScoreAtStart } from './levelOutcomes.js';
 import { setGameBoardRef, boardEventHandlers } from './boardEventHandlers.js';
@@ -488,9 +488,36 @@ export function leaveForOtherTab() {
    TIMER SETTING
 ----------------------------------- */
 
+function isTimerMode(mode) {
+  return Object.prototype.hasOwnProperty.call(TIMER_MODES, mode);
+}
+
+// The more generous of two settings (No timer > Extra time > Normal).
+function mostGenerousTimerMode(a, b) {
+  const aRank = TIMER_MODE_GENEROSITY[a];
+  const bRank = TIMER_MODE_GENEROSITY[b];
+  if (aRank === undefined) {return bRank === undefined ? DEFAULT_TIMER_MODE : b;}
+  if (bRank === undefined) {return a;}
+  return aRank >= bRank ? a : b;
+}
+
+// Remaining time is stored in the units of the mode it was saved under. When
+// a level is continued under a different mode, scale it to the same share of
+// the level's time so changing the setting can never grant extra time.
+// No timer has no factor of its own, so it keeps the clock in Normal units.
+function scaleRemainingTime(timer, fromMode, toMode) {
+  const fromFactor = (TIMER_MODES[fromMode] || TIMER_MODES[DEFAULT_TIMER_MODE]).factor;
+  const toFactor = (TIMER_MODES[toMode] || TIMER_MODES[DEFAULT_TIMER_MODE]).factor;
+  const normalised = fromFactor === 0 ? timer : timer / fromFactor;
+  return toFactor === 0 ? normalised : normalised * toFactor;
+}
+
 // Applies to the next level that starts (or is continued), not the one in play.
+// Remembers the most generous setting used this game, so a finished game's
+// leaderboard entry reflects every setting played, not just the last one.
 export function setTimerMode(mode) {
-  if (!Object.prototype.hasOwnProperty.call(TIMER_MODES, mode)) {return;}
+  if (!isTimerMode(mode)) {return;}
+  gameState.bestTimerMode = mostGenerousTimerMode(gameState.bestTimerMode, mode);
   gameState.timerMode = mode;
   saveTimerMode(mode);
 }
@@ -507,6 +534,9 @@ export function resetGame() {
   gameState.lives = INITIAL_LIVES;
   gameState.score = 0;
   gameState.totalScore = 0;
+  // A new game's most generous timer setting is the current one until the
+  // player switches it.
+  gameState.bestTimerMode = gameState.timerMode;
 }
 
 function getCurrentBoardState() {
@@ -787,7 +817,20 @@ function continueSavedGame() {
   gameState.score = savedProgress.score;
   gameState.totalScore = savedProgress.totalScore;
   gameState.movesLeft = savedProgress.movesLeft;
-  gameState.timer = savedProgress.timer;
+  // The save remembers which setting its clock belongs to. Scale the
+  // remaining time when the player continues under a different one, so
+  // changing the setting never grants extra time. Older saves did not store
+  // it; they were written under the default (Normal) setting.
+  const savedTimerMode = isTimerMode(savedProgress.timerMode)
+    ? savedProgress.timerMode
+    : DEFAULT_TIMER_MODE;
+  gameState.timer = scaleRemainingTime(savedProgress.timer, savedTimerMode, gameState.timerMode);
+  // The most generous timer setting used so far this game survives reloads,
+  // so a finished game's leaderboard entry is not just the last setting.
+  const savedBestTimerMode = isTimerMode(savedProgress.bestTimerMode)
+    ? savedProgress.bestTimerMode
+    : savedTimerMode;
+  gameState.bestTimerMode = mostGenerousTimerMode(savedBestTimerMode, gameState.bestTimerMode);
   gameState.levelComplete = false;
   gameState.timerActive = false;
   // Restore the one-use-per-level flag from the save so a reload can't
@@ -831,9 +874,7 @@ function continueSavedGame() {
   // The tab was closed while the Keep Going dialog was open: reopen it
   // (timer paused) instead of leaving a playable-looking board with 0 moves.
   if (savedProgress.movesLeft === 0 && !savedProgress.keepGoingUsed) {
-    if (gameState.timerMode === 'off') {
-      gameState.timer = 0;
-    } else if (config.timer && gameState.timer <= 0) {
+    if (gameState.timerMode !== 'off' && config.timer && gameState.timer <= 0) {
       // Saved with No timer and continued with the timer on: give the level
       // its full time now, as below, or Keep Going resumes a countdown at 0s
       // and the level is lost on the first tick.
@@ -853,8 +894,9 @@ function continueSavedGame() {
   
   // Start timer if needed
   if (gameState.timerMode === 'off') {
-    // No timer: the level is only lost by running out of moves
-    gameState.timer = 0;
+    // No timer: the level is only lost by running out of moves. Keep the
+    // remaining clock from the save so switching back to a timed mode later
+    // continues from where the player left off instead of resetting.
     gameState.timerActive = true;
     playLevelTransition('screen', startCountdownWhenReady);
     return;

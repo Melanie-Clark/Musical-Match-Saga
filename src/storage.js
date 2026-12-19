@@ -1,6 +1,6 @@
 // storage.js - localStorage utilities for game data persistence
 import { LEVELS } from './levels.js';
-import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, SPECIAL_TYPES } from './constants.js';
+import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, TIMER_MODE_GENEROSITY, SPECIAL_TYPES } from './constants.js';
 
 export const STORAGE_KEY = 'musicalMatchSaga';
 export const BACKUP_KEY = 'musicalMatchSaga.backup';
@@ -175,10 +175,37 @@ export function saveHighestLevel(level) {
   return { updated: false, saved: true };
 }
 
+function isTimerMode(mode) {
+  return Object.prototype.hasOwnProperty.call(TIMER_MODES, mode);
+}
+
+// The most generous of two settings (No timer > Extra time > Normal).
+function mostGenerousTimerMode(a, b) {
+  const aRank = TIMER_MODE_GENEROSITY[a];
+  const bRank = TIMER_MODE_GENEROSITY[b];
+  if (aRank === undefined) {return bRank === undefined ? DEFAULT_TIMER_MODE : b;}
+  if (bRank === undefined) {return a;}
+  return aRank >= bRank ? a : b;
+}
+
 export function saveGameProgress(gameState, boardState) {
   // Zen sessions are never saved, so they cannot overwrite level progress.
   if (gameState?.mode === 'zen') {return true;}
   const { data: parsed, damagedRaw, readFailed } = readStoreState();
+
+  const existing = parsed.savedProgress || {};
+  const timerMode = isTimerMode(gameState.timerMode)
+    ? gameState.timerMode
+    : (isTimerMode(existing.timerMode) ? existing.timerMode : DEFAULT_TIMER_MODE);
+  // Keep the most generous setting used during this run. A caller that only
+  // supplies the current setting (saveLevelStart) still keeps the stored
+  // best, which can never be less generous than the mode being saved.
+  const bestTimerMode = isTimerMode(gameState.bestTimerMode)
+    ? gameState.bestTimerMode
+    : mostGenerousTimerMode(
+      isTimerMode(existing.bestTimerMode) ? existing.bestTimerMode : timerMode,
+      timerMode
+    );
 
   const callerKeepGoing = gameState.keepGoingUsed;
   const existingKeepGoing = parsed.savedProgress?.keepGoingUsed;
@@ -200,6 +227,8 @@ export function saveGameProgress(gameState, boardState) {
     totalScore: gameState.totalScore,
     movesLeft: gameState.movesLeft,
     timer: gameState.timer,
+    timerMode,
+    bestTimerMode,
     boardState: boardState,
     timestamp: Date.now(),
     keepGoingUsed,
@@ -235,6 +264,7 @@ export function saveLevelStart(level, lives, totalScore, timerMode, keepGoingUse
     level, lives, score: 0, totalScore,
     movesLeft: config.moves,
     timer: config.timer * (TIMER_MODES[timerMode] || TIMER_MODES.normal).factor,
+    timerMode,
     keepGoingUsed: keepGoingUsed === true,
     objectivesLeft: Object.fromEntries(config.objectives.map(({ label, count }) => [label, count])),
     ...(bestScoreAtStart !== undefined ? { bestScoreAtStart } : {})

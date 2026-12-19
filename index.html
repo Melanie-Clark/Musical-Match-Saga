@@ -1,21 +1,26 @@
 <!DOCTYPE html>
 <html lang="en-GB" class="game-page">
+
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" href="images/icon-192.svg" type="image/svg+xml">
     <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
     <meta name="title" content="Musical Match Saga - A Music-Themed Match-3 Puzzle Game">
-    <meta name="description" content="Swap instruments to make matches in this free music match-3 puzzle game. Beat 20 levels against the clock on desktop or mobile.">
-    <meta name="keywords" content="musical match three game, music-themed puzzle, match-3, musical symbols, casual gaming">
-        <link rel="canonical" href="https://hannahro15.github.io/Musical-Match-Saga/">
+    <meta name="description"
+        content="Swap instruments to make matches in this free music match-3 puzzle game. Beat 20 levels against the clock on desktop or mobile.">
+    <meta name="keywords"
+        content="musical match three game, music-themed puzzle, match-3, musical symbols, casual gaming">
+    <link rel="canonical" href="https://hannahro15.github.io/Musical-Match-Saga/">
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://hannahro15.github.io/Musical-Match-Saga/">
     <meta property="og:title" content="Musical Match Saga – Free Music Match-3 Puzzle Game">
-    <meta property="og:description" content="Swap instruments to make matches in this free music match-3 puzzle game. Beat 20 levels against the clock on desktop or mobile.">
+    <meta property="og:description"
+        content="Swap instruments to make matches in this free music match-3 puzzle game. Beat 20 levels against the clock on desktop or mobile.">
     <meta property="og:image" content="https://hannahro15.github.io/Musical-Match-Saga/images/share.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -23,7 +28,8 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Musical Match Saga – Free Music Match-3 Puzzle Game">
-    <meta name="twitter:description" content="Swap instruments to make matches in this free music match-3 puzzle game. Beat 20 levels against the clock on desktop or mobile.">
+    <meta name="twitter:description"
+        content="Swap instruments to make matches in this free music match-3 puzzle game. Beat 20 levels against the clock on desktop or mobile.">
     <meta name="twitter:image" content="https://hannahro15.github.io/Musical-Match-Saga/images/share.png">
     <meta name="twitter:image:alt" content="Musical Match Saga title next to a 4 by 4 grid of musical instrument tiles">
     <link rel="stylesheet" href="styles/base.css">
@@ -53,7 +59,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#6c5ce7">
     <meta name="color-scheme" content="light">
-        <title>Musical Match Saga – Free Music Match-3 Puzzle Game</title>
+    <title>Musical Match Saga – Free Music Match-3 Puzzle Game</title>
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -76,10 +82,12 @@
     }
     </script>
 </head>
+
 <body>
     <noscript>
         <link rel="stylesheet" href="styles/noscript.css">
-        <p class="noscript-message">Musical Match Saga needs JavaScript. Turn it on in your browser settings, then reload the page.</p>
+        <p class="noscript-message">Musical Match Saga needs JavaScript. Turn it on in your browser settings, then
+            reload the page.</p>
     </noscript>
     <main class="container home-active">
 
@@ -87,21 +95,21 @@
         <div class="home-top">
             <div class="title-wrapper">
                 <h1 tabindex="-1">
-                <span class="title-note" aria-hidden="true">🎵</span>
-                <span class="title-text">Musical Match Saga</span>
-                <span class="title-note" aria-hidden="true">🎶</span>
+                    <span class="title-note" aria-hidden="true">🎵</span>
+                    <span class="title-text">Musical Match Saga</span>
+                    <span class="title-note" aria-hidden="true">🎶</span>
                 </h1>
                 <em class="subtitle">Start your musical match-three adventure!</em>
                 <p class="home-description">
-        Swap instruments to make rows of three or more, complete each level's objectives
-        before your moves run out, and work your way through all 20 levels.
-        </p>
+                    Swap instruments to make rows of three or more, complete each level's objectives
+                    before your moves run out, and work your way through all 20 levels.
+                </p>
             </div>
         </div>
 
         <!-- HOME BOTTOM — scores and buttons -->
         <div class="home-bottom menu-loading">
-             <div class="score-group">
+            <div class="score-group">
                 <div id="highScoreDisplay" class="high-score" aria-live="polite">Best Score: 0</div>
                 <div id="highestLevelDisplay" class="highest-level" aria-live="polite">Highest Level: 0</div>
             </div>
@@ -118,7 +126,8 @@
                 <button id="howToPlayBtn"><span class="menu-icon" aria-hidden="true">ℹ️</span>How to Play</button>
                 <button id="achievementsBtn"><span class="menu-icon" aria-hidden="true">🏅</span>Achievements</button>
                 <button id="leaderboardBtn"><span class="menu-icon" aria-hidden="true">🏆</span>Leaderboard</button>
-                <button id="restartGameBtn" class="hidden"><span class="menu-icon" aria-hidden="true">🔄</span>Restart Game</button>
+                <button id="restartGameBtn" class="hidden"><span class="menu-icon" aria-hidden="true">🔄</span>Restart
+                    Game</button>
             </div>
             <div class="timer-setting">
                 <label for="timerModeSelect">Level timer</label>
@@ -128,7 +137,8 @@
                     <option value="off">No timer</option>
                 </select>
             </div>
-            <p id="storageNotice" class="storage-notice hidden" role="status">Your browser is blocking storage, so your progress and best score won't be saved.</p>
+            <p id="storageNotice" class="storage-notice hidden" role="status">Your browser is blocking storage, so your
+                progress and best score won't be saved.</p>
         </div>
 
         <!-- GAME BOARD -->
@@ -157,7 +167,8 @@
         </div>
 
         <!-- KEEP GOING MODAL -->
-        <div id="keepGoingModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="keepGoingTitle" aria-describedby="keepGoingDescription">
+        <div id="keepGoingModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="keepGoingTitle"
+            aria-describedby="keepGoingDescription">
             <div class="modal-content">
                 <h2 id="keepGoingTitle">Keep Going?</h2>
                 <p id="keepGoingDescription">You've run out of moves. Keep going with +5 moves or end the level?</p>
@@ -169,7 +180,8 @@
         </div>
 
         <!-- RESTART LEVEL MODAL -->
-        <div id="restartLevelModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="restartLevelTitle">
+        <div id="restartLevelModal" class="modal hidden" role="dialog" aria-modal="true"
+            aria-labelledby="restartLevelTitle">
             <div class="modal-content">
                 <button id="closeRestartModal" class="close" aria-label="Close">&times;</button>
                 <h2 id="restartLevelTitle">Restart Level?</h2>
@@ -227,7 +239,8 @@
         </div>
 
         <!-- ZEN SESSION SUMMARY MODAL -->
-        <div id="zenSummaryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="zenSummaryTitle">
+        <div id="zenSummaryModal" class="modal hidden" role="dialog" aria-modal="true"
+            aria-labelledby="zenSummaryTitle">
             <div class="modal-content">
                 <h2 id="zenSummaryTitle">Zen session summary</h2>
                 <p id="zenSummaryScore" class="result-score">Score: 0</p>
@@ -245,27 +258,44 @@
             <div class="modal-content how-to-play-content">
                 <button id="closeHowToPlay" class="close" aria-label="Close">&times;</button>
                 <h2 id="howToPlay">How to Play <span aria-hidden="true">🎵</span></h2>
-                <p class="how-to-play-intro">Match musical symbols, hit your objectives, and score as highly as you can before time or moves run out.</p>
+                <p class="how-to-play-intro">Match musical symbols, hit your objectives, and score as highly as you can
+                    before time or moves run out.</p>
                 <ul class="how-to-play-list">
-                    <li><strong><span aria-hidden="true">🎮</span> Swap adjacent tiles</strong> to make a match of 3 or more.</li>
-                    <li><strong><span aria-hidden="true">📱</span> Tap a tile, then tap an adjacent one</strong> to swap them — or swipe a tile in the direction you want it to move.</li>
-                    <li><strong><span aria-hidden="true">🎯</span> Complete the level objectives</strong> shown above the board before you run out of moves or time.</li>
-                    <li><strong><span aria-hidden="true">⏱️</span> Need more time?</strong> Use the Level timer setting on the home screen to double the time or turn the timer off. With no timer, a level is only lost by running out of moves, and there is no time bonus.</li>
-                    <li><strong><span aria-hidden="true">🧘</span> Zen mode</strong> has no timer, moves, lives or objectives. Just match at your own pace, then choose End session to see your score, matches and longest combo. Zen mode does not affect your levels, lives or Best Score.</li>
-                    <li><strong><span aria-hidden="true">🎼</span> Each level is different</strong> and may ask you to collect specific instruments.</li>
-                    <li><strong><span aria-hidden="true">🏆</span> Bigger matches score more</strong>, and combos or chain reactions give bonus points.</li>
-                    <li><strong><span aria-hidden="true">⚡</span> Special pieces:</strong> Match 4 in a straight line to create a <strong>line-clear</strong> piece (↔ or ↕) that clears its whole row or column when matched. Match 5 in a straight line to create a <strong>clear-all</strong> piece (★) — swap it with any tile to clear every matching instrument on the board, or swap two special pieces together!</li>
-                    <li><strong><span aria-hidden="true">💡</span> Plan carefully</strong> and use your moves wisely to build your best score.</li>
+                    <li><strong><span aria-hidden="true">🎮</span> Swap adjacent tiles</strong> to make a match of 3 or
+                        more.</li>
+                    <li><strong><span aria-hidden="true">📱</span> Tap a tile, then tap an adjacent one</strong> to swap
+                        them — or swipe a tile in the direction you want it to move.</li>
+                    <li><strong><span aria-hidden="true">🎯</span> Complete the level objectives</strong> shown above
+                        the board before you run out of moves or time.</li>
+                    <li><strong><span aria-hidden="true">⏱️</span> Need more time?</strong> Use the Level timer setting
+                        on the home screen to double the time or turn the timer off. With no timer, a level is only lost
+                        by running out of moves, and there is no time bonus.</li>
+                    <li><strong><span aria-hidden="true">🧘</span> Zen mode</strong> has no timer, moves, lives or
+                        objectives. Just match at your own pace, then choose End session to see your score, matches and
+                        longest combo. Zen mode does not affect your levels, lives or Best Score.</li>
+                    <li><strong><span aria-hidden="true">🎼</span> Each level is different</strong> and may ask you to
+                        collect specific instruments.</li>
+                    <li><strong><span aria-hidden="true">🏆</span> Bigger matches score more</strong>, and combos or
+                        chain reactions give bonus points.</li>
+                    <li><strong><span aria-hidden="true">⚡</span> Special pieces:</strong> Match 4 in a straight line to
+                        create a <strong>line-clear</strong> piece (↔ or ↕) that clears its whole row or column when
+                        matched. Match 5 in a straight line to create a <strong>clear-all</strong> piece (★) — swap it
+                        with any tile to clear every matching instrument on the board, or swap two special pieces
+                        together!</li>
+                    <li><strong><span aria-hidden="true">💡</span> Plan carefully</strong> and use your moves wisely to
+                        build your best score.</li>
                 </ul>
                 <p class="how-to-play-tutorial">
                     <a href="#" id="playTutorialLink" class="how-to-play-tutorial-link">Play the tutorial</a>
                 </p>
-                <p class="how-to-play-footer">Good luck and have fun building your best score! <span aria-hidden="true">✨</span></p>
+                <p class="how-to-play-footer">Good luck and have fun building your best score! <span
+                        aria-hidden="true">✨</span></p>
             </div>
         </div>
 
         <!-- ACHIEVEMENTS MODAL -->
-        <div id="achievementsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="achievementsTitle">
+        <div id="achievementsModal" class="modal hidden" role="dialog" aria-modal="true"
+            aria-labelledby="achievementsTitle">
             <div class="modal-content">
                 <h2 id="achievementsTitle">Achievements</h2>
                 <p id="achievementsDescription">Badges for special plays.</p>
@@ -275,7 +305,8 @@
         </div>
 
         <!-- LEADERBOARD MODAL -->
-        <div id="leaderboardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle">
+        <div id="leaderboardModal" class="modal hidden" role="dialog" aria-modal="true"
+            aria-labelledby="leaderboardTitle">
             <div class="modal-content leaderboard-content">
                 <button id="closeLeaderboard" class="close" aria-label="Close">&times;</button>
                 <h2 id="leaderboardTitle">Leaderboard</h2>
@@ -298,7 +329,8 @@
 
 
         <!-- CONFIRM HOME MODAL -->
-        <div id="confirmHomeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmHomeTitle">
+        <div id="confirmHomeModal" class="modal hidden" role="dialog" aria-modal="true"
+            aria-labelledby="confirmHomeTitle">
             <div class="modal-content">
                 <button id="closeConfirmHomeModal" class="close" aria-label="Close">&times;</button>
                 <h2 id="confirmHomeTitle">Go to the home screen?</h2>
@@ -341,9 +373,11 @@
         </nav>
         <p class="site-footer-credit">© 2026 Musical Match Saga · MIT Licence</p>
     </footer>
-    <div id="saveFailedNotice" class="save-failed-notice hidden" aria-hidden="true">Couldn't save your progress. Your browser may be blocking storage.</div>
+    <div id="saveFailedNotice" class="save-failed-notice hidden" aria-hidden="true">Couldn't save your progress. Your
+        browser may be blocking storage.</div>
     <div id="achievementToasts" class="achievement-toasts" aria-live="polite"></div>
     <div id="sr-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
     <script type="module" src="src/script.js"></script>
 </body>
+
 </html>

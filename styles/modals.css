@@ -327,6 +327,19 @@
   padding-top: 24px;
 }
 
+#zenSummaryModal h2 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  text-align: center;
+  color: var(--color-primary);
+}
+
+#zenSummaryModal p {
+  margin-top: 0;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
 #nextLevelModal h2 { margin-bottom: 12px; color: var(--color-primary); }
 #nextLevelModal p { margin-bottom: 24px; }
 
@@ -343,8 +356,6 @@
 #otherTabModal p { margin-bottom: 24px; }
 
 #keepGoingModal h2 { margin-bottom: 12px; color: var(--color-primary); }
-
-#zenSummaryModal h2 { margin-bottom: 12px; color: var(--color-primary); }
 
 /* =========================
    MODAL BUTTONS

@@ -123,19 +123,22 @@
    LEADERBOARD MODAL
    ========================= */
 
+#achievementsModal .modal-content,
 #leaderboardModal .modal-content {
   max-width: 560px;
   border: 2px solid #cfc4ff;
   background: linear-gradient(180deg, #ffffff 0%, #f7f4ff 100%);
 }
 
-#leaderboardModal h2 {
+#leaderboardModal h2,
+#achievementsModal h2 {
   text-align: center;
   color: var(--color-primary);
   margin-bottom: 12px;
 }
 
-#leaderboardModal p {
+#leaderboardModal p,
+#achievementsModal p {
   margin-bottom: 16px;
 }
 
@@ -236,8 +239,13 @@
 #restartLevelModal .modal-content,
 #gameOverModal .modal-content,
 #congratsModal .modal-content,
-#otherTabModal .modal-content {
+#otherTabModal .modal-content,
+#zenSummaryModal .modal-content {
   text-align: center;
+}
+
+#zenSummaryModal .modal-content {
+  padding-top: 24px;
 }
 
 #nextLevelModal h2 { margin-bottom: 12px; color: var(--color-primary); }

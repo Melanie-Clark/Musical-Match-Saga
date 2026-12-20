@@ -215,6 +215,7 @@ h1 {
  
 #playBtn,
 #howToPlayBtn,
+#zenBtn,
 #leaderboardBtn,
 #continueBtn,
 #restartGameBtn,
@@ -253,6 +254,7 @@ h1 {
  
 /* Second-level buttons: outlined like the modals' Cancel buttons */
 #howToPlayBtn,
+#zenBtn,
 #achievementsBtn,
 #leaderboardBtn {
   color: var(--color-primary-dark);
@@ -272,6 +274,7 @@ h1 {
 /* Icons */
 #playBtn .menu-icon,
 #howToPlayBtn .menu-icon,
+#zenBtn .menu-icon,
 #leaderboardBtn .menu-icon,
 #restartGameBtn .menu-icon,
 #achievementsBtn .menu-icon {
@@ -305,6 +308,7 @@ h1 {
 @media (hover: hover) {
   #playBtn:hover,
   #howToPlayBtn:hover,
+  #zenBtn:hover,
   #leaderboardBtn:hover,
   #continueBtn:hover,
   #restartGameBtn:hover,
@@ -321,6 +325,7 @@ h1 {
 
   /* Second-level buttons get the modal Cancel hover tint */
   #howToPlayBtn:hover,
+  #zenBtn:hover,
   #achievementsBtn:hover,
   #leaderboardBtn:hover {
     background: #f0edff;
@@ -335,49 +340,8 @@ h1 {
   box-shadow: 0 2px 8px rgba(108, 92, 231, 0.25);
 }
 
-/* Zen mode entry point, styled like the other menu buttons */
-#zenBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.7em;
-  width: 100%;
-  max-width: 360px;
-  padding: 16px 24px;
-  margin: 0 auto;
-  border: none;
-  border-radius: 14px;
-  font-size: 1rem;
-  font-weight: 700;
-  color: white;
-  background: linear-gradient(90deg, var(--color-primary) 0%, #7e68bc 100%);
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(108, 92, 231, 0.3);
-  transition: background 0.25s, transform 0.12s, box-shadow 0.2s;
-  text-align: center;
-  text-decoration: none;
-  box-sizing: border-box;
-  letter-spacing: 0.02em;
-}
-
-#zenBtn .menu-icon {
-  font-size: 1.3em;
-}
-
-@media (hover: hover) {
-  #zenBtn:hover {
-    background: linear-gradient(90deg, #5c4cd6 0%, #8f72dd 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
-  }
-}
-
-#zenBtn:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(108, 92, 231, 0.25);
-}
-
 #howToPlayBtn:active,
+#zenBtn:active,
 #achievementsBtn:active,
 #leaderboardBtn:active,
 #restartGameBtn:active {
@@ -419,6 +383,7 @@ h1 {
  
   #playBtn,
   #howToPlayBtn,
+  #zenBtn,
   #leaderboardBtn,
   #continueBtn,
   #restartGameBtn,
@@ -490,6 +455,7 @@ h1 {
  
   #playBtn,
   #howToPlayBtn,
+  #zenBtn,
   #leaderboardBtn,
   #continueBtn,
   #restartGameBtn,
@@ -563,6 +529,7 @@ h1 {
  
   #playBtn,
   #howToPlayBtn,
+  #zenBtn,
   #leaderboardBtn,
   #continueBtn,
   #restartGameBtn,
@@ -720,6 +687,7 @@ h1 {
   @media (hover: hover) {
     #playBtn:hover,
     #howToPlayBtn:hover,
+    #zenBtn:hover,
     #leaderboardBtn:hover,
     #continueBtn:hover,
     #restartGameBtn:hover,

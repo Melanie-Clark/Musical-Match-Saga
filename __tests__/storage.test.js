@@ -228,6 +228,15 @@ describe('storage.js', () => {
     }));
   });
 
+  test('a retry keeps the played mode from a save without bestTimerMode', () => {
+    localStorage.setItem('musicalMatchSaga', JSON.stringify({
+      savedProgress: { level: 1, timerMode: 'extra', timer: 1 },
+    }));
+
+    saveLevelStart(1, 2, 0, 'normal');
+    expect(loadGameProgress().bestTimerMode).toBe('extra');
+  });
+
   test('saveGameProgress never saves a zen session, so level progress is untouched', () => {
     const levelState = {
       mode: 'levels',

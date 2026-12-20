@@ -201,7 +201,7 @@ export function saveGameProgress(gameState, boardState) {
   const bestTimerMode = isTimerMode(gameState.bestTimerMode)
     ? gameState.bestTimerMode
     : mostGenerousTimerMode(
-      isTimerMode(existing.bestTimerMode) ? existing.bestTimerMode : timerMode,
+      isTimerMode(existing.bestTimerMode) ? existing.bestTimerMode : existing.timerMode,
       timerMode
     );
 
